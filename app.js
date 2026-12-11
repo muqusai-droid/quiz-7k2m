@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const COL={qusai:"#4F46E5",qays:"#0EA5A4",aws:"#F59E0B"};
-let user,code,list=[],quiz,title,token,qs,idx,picks,busy=false;
+let user,code,list=[],quiz,title,token,qs,idx,picks,flags=[],busy=false;
 const colorOf=n=>COL[n.toLowerCase()]||"#4F46E5";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 ERR.locked="هذا الاختبار مقفل، أرسل طلبًا للوالد من القائمة";
@@ -62,7 +62,7 @@ async function start(id){
   try{
     const d=await API.get({action:"start",name:user,code,quiz:id});
     if(!d.ok){alert(ERR[d.err]||ERR.server);await refresh();return}
-    quiz=id;title=d.title;token=d.token;qs=d.questions;idx=0;picks=[];draw();
+    quiz=id;title=d.title;token=d.token;qs=d.questions;idx=0;picks=[];flags=[];draw();
   }catch(e){alert("تعذّر الاتصال، تحقق من الإنترنت")}finally{busy=false}
 }
 function draw(){
@@ -70,13 +70,13 @@ function draw(){
   $("prog").textContent=(idx+1)+" من "+qs.length;$("ttl").textContent=title;
   $("bar").style.width=(idx/qs.length*100)+"%";$("qn").textContent="سؤال "+(idx+1);$("q").textContent=q.q;
   $("prev").style.visibility=idx?"visible":"hidden";
-  $("next").disabled=picks[idx]===undefined;$("next").textContent=idx===qs.length-1?"إنهاء الاختبار":"التالي";
+  syncNav();$("next").textContent=idx===qs.length-1?"إنهاء الاختبار":"التالي";
   const o=$("opts");o.innerHTML="";
   q.options.forEach((t,i)=>{const b=document.createElement("button");b.className="opt"+(picks[idx]===t?" sel":"");
     b.innerHTML='<i>'+"ABCDEF"[i]+'</i><span></span>';b.lastChild.textContent=t;
-    b.onclick=()=>{picks[idx]=t;[...o.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel");$("next").disabled=false};o.appendChild(b)});
+    b.onclick=()=>{picks[idx]=t;[...o.children].forEach(x=>x.classList.remove("sel"));b.classList.add("sel");syncNav()};o.appendChild(b)});
 }
-$("next").onclick=()=>{idx<qs.length-1?(idx++,draw()):finish()};
+$("next").onclick=()=>{if(idx<qs.length-1){idx++;draw()}else if(picks.length<qs.length||qs.some((q,i)=>picks[i]===undefined))openMap(true);else finish()};
 $("prev").onclick=()=>{if(idx){idx--;draw()}};
 /* إرسال آمن: على الآيباد/الآيفون قد يفشل قراءة الرد رغم أن المحاولة انحفظت، فنتحقق بطلب GET */
 async function submitSafe(payload){
@@ -121,4 +121,39 @@ async function finish(){
       (x.why?'<div class="why"><b>طريقة الحل</b>'+esc(x.why)+'</div>':'')+'</div>'))
   }else r.innerHTML='<div class="mut" style="text-align:center">تعذّر تحميل المراجعة الآن، افتحها من القائمة (مراجعة المحاولة).</div>';
 }
+
+/* ===== خريطة الأسئلة + علامة الرجوع ===== */
+function syncNav(){
+  const f=!!flags[idx];$("flag").classList.toggle("on",f);$("flag").textContent=f?"🚩 معلّم (اضغط للإلغاء)":"🚩 علّم للرجوع";
+  $("next").disabled=picks[idx]===undefined&&!f;
+}
+function closeMap(){$("mapm").hidden=true}
+function openMap(final){
+  const g=$("mgrid");g.innerHTML="";let ans=0,fl=0,un=0;
+  qs.forEach((q,i)=>{const b=document.createElement("button");b.type="button";const a=picks[i]!==undefined,f=!!flags[i];
+    b.className="mq"+(a?" a":"")+(f?" f":"")+(i===idx?" cur":"");b.textContent=(i+1)+(f?" 🚩":"");
+    b.onclick=()=>{idx=i;closeMap();draw()};g.appendChild(b);if(a)ans++;if(f)fl++;if(!a)un++});
+  $("msum").textContent="جاوبت "+ans+" · معلّم "+fl+" · بدون جواب "+un;
+  $("mwarn").textContent=final&&un?"باقي "+un+" سؤال بدون جواب، وتُحسب خطأ إذا سلّمت الآن":"";
+  $("mfirst").hidden=!un;$("mfin").hidden=!(final||!un);$("mapm").hidden=false;
+}
+(function(){
+  const st=document.createElement("style");st.textContent=".navbar{display:flex;gap:8px;margin:6px 0 10px}.nbtn{flex:1;border:1px solid #e5e7eb;background:#fff;border-radius:12px;padding:8px 6px;font:inherit;font-size:14px;cursor:pointer}.nbtn.on{background:#FFEDD5;border-color:#F97316;color:#C2410C;font-weight:700}"+
+  "#mapm{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}#mapm[hidden]{display:none}"+
+  ".mbox{background:#fff;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mh button{border:0;background:#f3f4f6;border-radius:50%;width:34px;height:34px;font-size:16px}"+
+  "#mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}.mq{border:2px solid #e5e7eb;background:#f3f4f6;border-radius:12px;padding:10px 0;font:inherit;font-size:15px;cursor:pointer}.mq.a{background:#DBEAFE;border-color:#93C5FD}.mq.f{background:#FFEDD5;border-color:#F97316}.mq.cur{outline:3px solid #111827}"+
+  ".mleg{font-size:12px;color:#6b7280;margin-bottom:8px}#msum{font-weight:700;margin:6px 0}#mwarn{color:#B91C1C;font-weight:700;margin-bottom:8px}.mbox .btn{width:100%;margin-top:8px}";
+  document.head.appendChild(st);
+  const bar=document.createElement("div");bar.className="navbar";
+  bar.innerHTML='<button id="flag" type="button" class="nbtn"></button><button id="map" type="button" class="nbtn">☰ الأسئلة</button>';
+  $("qn").parentNode.insertBefore(bar,$("qn"));
+  const m=document.createElement("div");m.id="mapm";m.hidden=true;
+  m.innerHTML='<div class="mbox"><div class="mh"><b>أسئلة الاختبار</b><button id="mx" type="button">✕</button></div><div id="mwarn"></div><div id="mgrid"></div><div class="mleg">⬜ بدون جواب · 🟦 تمت الإجابة · 🟧 معلّم للرجوع</div><div id="msum"></div><button id="mfirst" type="button" class="btn ghost">ارجع لأول سؤال ما انحل</button><button id="mfin" type="button" class="btn" hidden>إنهاء وتسليم</button></div>';
+  document.body.appendChild(m);
+  $("mx").onclick=closeMap;m.onclick=e=>{if(e.target===m)closeMap()};
+  $("map").onclick=()=>openMap(false);
+  $("flag").onclick=()=>{flags[idx]=!flags[idx];syncNav()};
+  $("mfirst").onclick=()=>{const i=qs.findIndex((q,k)=>picks[k]===undefined);if(i>=0){idx=i;closeMap();draw()}};
+  $("mfin").onclick=()=>{const un=qs.filter((q,k)=>picks[k]===undefined).length;if(un&&!confirm("باقي "+un+" سؤال بدون جواب وتُحسب خطأ. تسلّم الآن؟"))return;closeMap();finish()};
+})();
 $("again").onclick=()=>start(quiz);$("home").onclick=refresh;
