@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبر نفسك</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css?v=4"></head><body>
+<header class="hero"><div class="logo">📚</div><h1>اختبر نفسك</h1><p id="sub">اختبارات من مصادرك أنت</p></header>
+<main class="wrap">
+<section id="login" class="card">
+  <div class="chips" id="chips" style="display:none"></div>
+  <input id="name" type="hidden" value="الوالد">
+  <label for="code">الرمز</label><input id="code" type="password" inputmode="numeric" autocomplete="off">
+  <div id="err" class="err"></div><button id="go" class="btn">دخول</button>
+</section>
+<section id="menu" hidden>
+  <div class="card welcome"><div id="av" class="av"></div><div><h2 id="hello"></h2><div class="mut" id="sum"></div></div></div>
+  <div id="list"></div><button id="out" class="btn ghost">خروج</button>
+</section>
+<section id="play" hidden><div class="card">
+  <div class="top"><span id="prog"></span><span id="ttl" class="en"></span></div>
+  <div class="track"><div id="bar"></div></div>
+  <span class="qn" id="qn"></span><div id="q"></div><div id="opts"></div>
+  <div class="row"><button id="prev" class="btn ghost" style="flex:1">السابق</button><button id="next" class="btn" style="flex:2">التالي</button></div>
+</div></section>
+<section id="result" hidden>
+  <div class="card ringwrap">
+    <svg class="ring" viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="54"/><circle id="rf" class="rf" cx="60" cy="60" r="54" transform="rotate(-90 60 60)"/>
+    <text id="rt" class="rt" x="60" y="62" text-anchor="middle"></text><text id="rs" class="rs" x="60" y="80" text-anchor="middle"></text></svg>
+    <div class="stars" id="stars"></div><div class="msg" id="msg"></div>
+    <div class="row"><button id="again" class="btn ghost" style="flex:1">إعادة الاختبار</button><button id="home" class="btn" style="flex:1">القائمة</button></div>
+  </div>
+  <div id="review"></div>
+</section>
+<section id="rev" hidden>
+  <button id="rvback" class="btn ghost rvback">← رجوع للقائمة</button>
+  <div id="rvbox"></div>
+</section>
+</main>
+<script src="config.js?v=4"></script><script src="api.js?v=4"></script><script src="review.js?v=4"></script><script src="app.js?v=5"></script>
+<script src="rtl.js?v=4"></script>
+</body></html>
