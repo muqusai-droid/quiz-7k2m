@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الأب</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="hero"><div class="logo">📊</div><h1>لوحة النتائج</h1><p>متابعة نتائج ومحاولات الأولاد</p></header>
+<main class="wrap" id="wrap">
+<section id="login" class="card"><label for="code">رمز الأب</label><input id="code" type="password" inputmode="numeric" autocomplete="off">
+<div id="err" class="err"></div><button id="go" class="btn">دخول</button></section>
+<section id="dash" hidden><div id="note" class="note"></div><div class="stats" id="stats"></div>
+<div class="card"><h3>سجل المحاولات</h3><div style="overflow-x:auto"><table><thead><tr><th>الولد</th><th>الاختبار</th><th>النتيجة</th><th>النسبة</th><th>التاريخ</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="card"><h3>الأسئلة الأكثر خطأً</h3><div id="weak"></div></div>
+<button id="refresh" class="btn ghost">تحديث</button></section>
+</main>
+<script src="config.js"></script><script src="data.js"></script><script src="sha.js"></script><script src="storage.js"></script><script src="parent.js"></script>
+</body></html>
