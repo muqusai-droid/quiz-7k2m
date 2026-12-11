@@ -13,13 +13,13 @@ API.get({action:"names"}).then(d=>(d.names||[]).forEach(n=>{
   b.onclick=()=>{$("name").value=n;[...$("chips").children].forEach(x=>x.classList.remove("on"));b.classList.add("on");$("code").focus()};
   $("chips").appendChild(b)})).catch(()=>{});
 async function login(){
-  if(busy)return;busy=true;$("go").disabled=true;say("");
+  if(busy)return;busy=true;$("go").disabled=true;$("go").textContent="جارٍ الدخول... انتظر قليلًا";say("");
   try{
     const n=$("name").value.trim(),c=$("code").value.trim();
     const d=await API.get({action:"login",name:n,code:c});
     if(!d.ok){say(ERR[d.err]||ERR.server);return}
     user=d.name;code=c;list=d.quizzes;$("code").value="";menu();
-  }catch(e){say("تعذّر الاتصال، تحقق من الإنترنت")}finally{busy=false;$("go").disabled=false}
+  }catch(e){say("تعذّر الاتصال، تحقق من الإنترنت")}finally{busy=false;$("go").disabled=false;$("go").textContent="دخول"}
 }
 $("go").onclick=login;$("code").onkeydown=e=>{if(e.key==="Enter")login()};
 $("out").onclick=()=>{user=code=null;$("name").value="";[...$("chips").children].forEach(x=>x.classList.remove("on"));show("login")};
@@ -57,13 +57,14 @@ async function openRev(qid,att,into,back){
   }catch(e){alert("تعذّر الاتصال، تحقق من الإنترنت")}finally{busy=false}
 }
 $("rvback").onclick=refresh;
+function tip(m){let t=document.getElementById("tip");if(!t){t=document.createElement("div");t.id="tip";t.style.cssText="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:24px;z-index:60;font-size:15px";document.body.appendChild(t)}t.textContent=m;t.style.display=m?"block":"none"}
 async function start(id){
-  if(busy)return;busy=true;
+  if(busy)return;busy=true;tip("جارٍ فتح الاختبار... انتظر قليلًا");
   try{
     const d=await API.get({action:"start",name:user,code,quiz:id});
     if(!d.ok){alert(ERR[d.err]||ERR.server);await refresh();return}
     quiz=id;title=d.title;token=d.token;qs=d.questions;idx=0;picks=[];flags=[];draw();
-  }catch(e){alert("تعذّر الاتصال، تحقق من الإنترنت")}finally{busy=false}
+  }catch(e){alert("تعذّر الاتصال، تحقق من الإنترنت")}finally{busy=false;tip("")}
 }
 function draw(){
   const q=qs[idx];show("play");
