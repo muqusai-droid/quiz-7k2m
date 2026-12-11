@@ -3,6 +3,7 @@ const COL={qusai:"#4F46E5",qays:"#0EA5A4",aws:"#F59E0B"};
 let user,code,list=[],quiz,title,token,qs,idx,picks,busy=false;
 const colorOf=n=>COL[n.toLowerCase()]||"#4F46E5";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ERR.locked="هذا الاختبار مقفل، أرسل طلبًا للوالد من القائمة";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const show=id=>{["login","menu","play","result","rev"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)};
 const say=m=>{$("err").textContent=m||""};
@@ -27,13 +28,24 @@ function menu(){
   const box=$("list");box.innerHTML="";
   $("sum").textContent=list.length?"اختر اختبارًا للبدء":"لا توجد اختبارات لك حاليًا";
   list.forEach(Q=>{const left=Q.max-Q.used,w=document.createElement("div"),c=document.createElement("button");w.className="qwrap";c.className="qcard";c.disabled=left<=0;
-    c.innerHTML='<div class="qi">📝</div><div class="qt"><b class="en">'+esc(Q.title)+'</b><span>'+Q.n+' أسئلة'+(Q.subject?' · '+esc(Q.subject):'')+' · '+(left>0?'المتبقي '+left+' من '+Q.max+' محاولات':'انتهت المحاولات')+(Q.used?' · أفضل نتيجة '+Q.best+' من '+Q.n:'')+'</span></div><div class="go">'+(left>0?'←':'🔒')+'</div>';
-    c.onclick=()=>start(Q.id);w.appendChild(c);
+    const gate=Q.lock&&Q.req!=="approved"&&left>0,st=!Q.lock||left<=0?"":Q.req==="approved"?"✅ تمت الموافقة، ابدأ الآن":Q.req==="pending"?"⏳ بانتظار موافقة الوالد":Q.req==="denied"?"❌ رُفض الطلب، يمكنك الطلب مرة أخرى":"🔒 مقفل: اضغط لإرسال طلب للوالد";
+    c.innerHTML='<div class="qi">📝</div><div class="qt"><b class="en">'+esc(Q.title)+'</b><span>'+Q.n+' أسئلة'+(Q.subject?' · '+esc(Q.subject):'')+' · '+(st?st:left>0?'المتبقي '+left+' من '+Q.max+' محاولات':'انتهت المحاولات')+(Q.used?' · أفضل نتيجة '+Q.best+' من '+Q.n:'')+'</span></div><div class="go">'+(left<=0||gate?'🔒':'←')+'</div>';
+    c.onclick=()=>gate?ask(Q):start(Q.id);w.appendChild(c);
     if((Q.atts||[]).length){const r=document.createElement("div");r.className="revs";
       Q.atts.forEach(a=>{const b=document.createElement("button");b.type="button";b.className="revb";b.textContent="مراجعة المحاولة "+a.a+" ("+a.score+"/"+a.total+")";b.onclick=()=>openRev(Q.id,a.a);r.appendChild(b)});w.appendChild(r)}
     box.appendChild(w)});
   show("menu");
 }
+async function ask(Q){
+  if(busy)return;
+  if(Q.req==="pending"){alert("طلبك وصل للوالد، انتظر الموافقة");return}
+  busy=true;
+  try{const d=await API.get({action:"request",name:user,code,quiz:Q.id});
+    if(!d.ok){alert(ERR[d.err]||ERR.server)}else if(!d.free){alert("تم إرسال طلبك للوالد، انتظر الموافقة")}}
+  catch(e){alert("تعذّر الاتصال، تحقق من الإنترنت")}finally{busy=false}
+  await refresh();
+}
+setInterval(()=>{if(user&&!$("menu").hidden&&!busy)refresh()},15000);
 async function refresh(){try{const d=await API.get({action:"login",name:user,code});if(d.ok)list=d.quizzes}catch(e){}menu()}
 async function openRev(qid,att,into,back){
   if(busy)return;busy=true;
