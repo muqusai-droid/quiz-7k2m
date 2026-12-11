@@ -16,14 +16,30 @@ async function load(){
   fill("fs","كل المواد",[...new Set(d.quizzes.map(q=>q.subject).filter(Boolean))].map(s=>[s,s]));
   render();loadReqs();
 }
+function renderQ(locked){
+  const rows=D.rows.filter(r=>r.status!=="void"&&r.total);
+  $("qcnt").textContent="("+D.quizzes.length+")";
+  $("qlist").innerHTML=D.quizzes.map(q=>{
+    const on=locked.indexOf(q.id)>=0;
+    const us=(q.users||[]).map(u=>{const lu=String(u).toLowerCase(),a=rows.filter(r=>r.user===lu&&r.quiz===q.id);
+      return'<div class="kv"><span>'+esc(cap(u))+'</span><b>'+(a.length?"✅ حاول "+a.length+" من "+q.max+" · أفضل "+Math.max(...a.map(r=>r.score))+"/"+a[0].total:"⏳ لم يحاول بعد")+'</b></div>'}).join("")||'<div class="mut">غير معيّن لأحد</div>';
+    return'<div class="rv" style="margin-bottom:12px"><div class="rq en">'+esc(q.title)+'</div><div class="mut" style="margin-bottom:6px">'+esc(q.subject||"")+(String(q.open).toUpperCase()==="N"?" · مخفي":"")+'</div>'+us+'<div class="row" style="margin-top:8px"><button class="act" data-a="lock" data-q="'+esc(q.id)+'" data-on="'+(on?0:1)+'">'+(on?"🔒 يحتاج موافقة (إلغاء القفل)":"🔓 مفتوح (قفل)")+'</button><button class="act" style="color:#DC2626" data-a="del" data-q="'+esc(q.id)+'">🗑 حذف الاختبار</button></div></div>'}).join("");
+  $("qlist").querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+    const q=D.quizzes.find(x=>x.id===b.dataset.q);
+    if(b.dataset.a==="del"){
+      if(!confirm("حذف الاختبار نهائيًا؟\n\n"+q.title+"\n\nسيُحذف معه كل أسئلته ونتائج المحاولات، ولا يمكن التراجع."))return;
+      b.disabled=true;let d;try{d=await API.get({action:"delquiz",key,quiz:q.id})}catch(e){d=null}
+      if(!d||!d.ok){alert("تعذّر الحذف، حاول مرة أخرى");b.disabled=false;return}
+      await load();return}
+    b.disabled=true;try{await API.get({action:"lock",key,quiz:q.id,on:b.dataset.on})}catch(e){}loadReqs()});
+}
 async function loadReqs(){
   let d;try{d=await API.get({action:"reqs",key})}catch(e){return}
   if(!d||!d.ok||!D)return;
   $("rcnt").textContent=d.reqs.length?"("+d.reqs.length+")":"";
   $("reqs").innerHTML=d.reqs.length?d.reqs.map(r=>'<div class="rv" style="margin-bottom:10px"><div class="rq en">'+esc(r.title)+'</div><div class="mut" style="margin-bottom:8px">'+esc(cap(r.user))+' · '+fmt(r.ts)+'</div><div class="row"><button class="btn" style="margin-top:0" data-d="1" data-ts="'+r.ts+'" data-u="'+esc(r.user)+'">قبول</button><button class="btn ghost" style="margin-top:0" data-d="0" data-ts="'+r.ts+'" data-u="'+esc(r.user)+'">رفض</button></div></div>').join(""):'<div class="mut">لا توجد طلبات الآن</div>';
   $("reqs").querySelectorAll("button").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await API.get({action:"decide",key,ts:b.dataset.ts,user:b.dataset.u,ok:b.dataset.d})}catch(e){}loadReqs()});
-  $("locks").innerHTML=D.quizzes.map(q=>{const on=d.locked.indexOf(q.id)>=0;return'<div class="row" style="align-items:center;margin-bottom:8px"><div class="en" style="flex:1">'+esc(q.title)+'</div><button class="act" data-q="'+esc(q.id)+'" data-on="'+(on?0:1)+'">'+(on?"🔒 يحتاج موافقة (إلغاء)":"🔓 مفتوح (قفل)")+'</button></div>'}).join("");
-  $("locks").querySelectorAll("button").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await API.get({action:"lock",key,quiz:b.dataset.q,on:b.dataset.on})}catch(e){}loadReqs()});
+  renderQ(d.locked);
 }
 setInterval(()=>{if(key&&D&&!$("dash").hidden)loadReqs()},15000);
 function render(){
