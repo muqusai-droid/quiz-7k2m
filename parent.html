@@ -1,14 +1,26 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة الأب</title><link rel="stylesheet" href="style.css"></head><body>
+<title>لوحة الأب</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css"></head><body>
 <header class="hero"><div class="logo">📊</div><h1>لوحة النتائج</h1><p>متابعة نتائج ومحاولات الأولاد</p></header>
 <main class="wrap" id="wrap">
 <section id="login" class="card"><label for="code">رمز الأب</label><input id="code" type="password" inputmode="numeric" autocomplete="off">
 <div id="err" class="err"></div><button id="go" class="btn">دخول</button></section>
-<section id="dash" hidden><div id="note" class="note"></div><div class="stats" id="stats"></div>
-<div class="card"><h3>سجل المحاولات</h3><div style="overflow-x:auto"><table><thead><tr><th>الولد</th><th>الاختبار</th><th>النتيجة</th><th>النسبة</th><th>التاريخ</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<section id="dash" hidden>
+<div class="card filters">
+  <div><label>الولد</label><select id="fu"></select></div>
+  <div><label>الاختبار</label><select id="fq"></select></div>
+  <div><label>المادة</label><select id="fs"></select></div>
+  <div><label>الفترة</label><select id="fp"><option value="0">كل الفترات</option><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يومًا</option></select></div>
+  <div><label>الترتيب</label><select id="fo"><option value="d">الأحدث</option><option value="s">الأعلى نتيجة</option><option value="w">الأقل نتيجة</option></select></div>
+</div>
+<div class="stats" id="stats"></div>
+<div class="card"><h3>التقدّم عبر الزمن</h3><div id="chart"></div></div>
+<div class="card"><h3>سجل المحاولات <span class="mut" id="cnt"></span></h3><div style="overflow-x:auto"><table><thead><tr><th>الولد</th><th>الاختبار</th><th>النتيجة</th><th>النسبة</th><th>المدة</th><th>التاريخ</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pager"><button id="pp" class="btn ghost">السابق</button><span id="pg"></span><button id="pn" class="btn ghost">التالي</button></div></div>
 <div class="card"><h3>الأسئلة الأكثر خطأً</h3><div id="weak"></div></div>
-<button id="refresh" class="btn ghost">تحديث</button></section>
+<div class="row"><button id="refresh" class="btn ghost" style="flex:1">تحديث</button><button id="csv" class="btn ghost" style="flex:1">تصدير CSV</button></div>
+<p class="mut" style="text-align:center;margin-top:12px">لإلغاء محاولة: اكتب void في عمود status بتبويب results في الجدول.</p>
+</section>
 </main>
-<script src="config.js"></script><script src="data.js"></script><script src="sha.js"></script><script src="storage.js"></script><script src="parent.js"></script>
+<script src="config.js"></script><script src="api.js"></script><script src="parent.js"></script>
 </body></html>

@@ -1,27 +1,65 @@
-const D=window.DATA,$=id=>document.getElementById(id);
-const COL={qusai:"#4F46E5",qays:"#0EA5A4",aws:"#F59E0B"},cap=s=>s[0].toUpperCase()+s.slice(1);
+const $=id=>document.getElementById(id);
+const COL={qusai:"#4F46E5",qays:"#0EA5A4",aws:"#F59E0B"},colr=n=>COL[String(n).toLowerCase()]||"#7C3AED";
+const cap=s=>String(s)[0].toUpperCase()+String(s).slice(1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const QMAP={};Object.values(D.quizzes).forEach(Q=>Q.questions.forEach(q=>QMAP[q.id]=q.q));
-let key="";
 const fmt=t=>new Date(Number(t)).toLocaleString("ar-SA-u-nu-latn",{dateStyle:"medium",timeStyle:"short"});
 const pc=r=>Math.round(r.score/r.total*100),cls=p=>p>=80?"g":p>=60?"m":"r";
+const dur=s=>s?(s>=60?Math.floor(s/60)+" د "+(s%60)+" ث":s+" ث"):"-";
+let key="",D=null,view=[],page=0;const PS=15;
 async function load(){
-  $("note").textContent=window.CONFIG&&CONFIG.endpoint?"متصل بقاعدة النتائج المشتركة، تظهر نتائج كل الأجهزة.":"وضع تجريبي: تظهر هنا نتائج هذا الجهاز فقط. لعرض نتائج أجهزة الأولاد فعّل قاعدة النتائج المشتركة.";
-  let rows;try{rows=await Store.all(key)}catch(e){$("note").textContent="تعذّر جلب النتائج، تحقق من الاتصال.";rows=[]}
-  rows=(Array.isArray(rows)?rows:[]).map(r=>({...r,wrong:typeof r.wrong==="string"?(()=>{try{return JSON.parse(r.wrong)}catch(e){return[]}})():(r.wrong||[])}))
-    .filter(r=>r.total).sort((a,b)=>b.ts-a.ts);
+  let d;try{d=await API.get({action:"results",key})}catch(e){alert("تعذّر جلب النتائج");return}
+  if(!d.ok){alert("الرمز غير صحيح أو الدخول موقوف مؤقتًا");return}
+  D=d;
+  const fill=(id,first,opts)=>{const s=$(id),v=s.value;s.innerHTML='<option value="">'+first+'</option>'+opts.map(([a,b])=>'<option value="'+esc(a)+'">'+esc(b)+'</option>').join("");s.value=v};
+  fill("fu","كل الأولاد",d.users.map(u=>[u,cap(u)]));
+  fill("fq","كل الاختبارات",d.quizzes.map(q=>[q.id,q.title]));
+  fill("fs","كل المواد",[...new Set(d.quizzes.map(q=>q.subject).filter(Boolean))].map(s=>[s,s]));
+  render();
+}
+function render(){
+  const u=$("fu").value,q=$("fq").value,s=$("fs").value,p=Number($("fp").value),o=$("fo").value;
+  const subj={};D.quizzes.forEach(x=>subj[x.id]=x.subject);
+  const now=Date.now();
+  let rows=D.rows.filter(r=>r.total&&r.status!=="void"&&(!u||r.user===u)&&(!q||r.quiz===q)&&(!s||subj[r.quiz]===s)&&(!p||now-r.ts<=p*864e5));
+  rows.sort(o==="s"?(a,b)=>pc(b)-pc(a):o==="w"?(a,b)=>pc(a)-pc(b):(a,b)=>b.ts-a.ts);
+  view=rows;
   const st=$("stats");st.innerHTML="";
-  Object.keys(D.users).forEach(n=>{
-    const a=rows.filter(r=>r.user===n),avg=a.length?Math.round(a.reduce((s,r)=>s+pc(r),0)/a.length):null,best=a.length?Math.max(...a.map(pc)):null;
-    st.insertAdjacentHTML("beforeend",'<div class="sc"><div class="h"><div class="av" style="background:'+(COL[n]||"#4F46E5")+'">'+esc(cap(n)[0])+'</div><b>'+esc(cap(n))+'</b></div>'+
+  (u?[u]:D.users).forEach(n=>{
+    const a=rows.filter(r=>r.user===n).sort((x,y)=>y.ts-x.ts),avg=a.length?Math.round(a.reduce((t,r)=>t+pc(r),0)/a.length):null,best=a.length?Math.max(...a.map(pc)):null;
+    st.insertAdjacentHTML("beforeend",'<div class="sc"><div class="h"><div class="av" style="background:'+colr(n)+'">'+esc(cap(n)[0])+'</div><b>'+esc(cap(n))+'</b></div>'+
       '<div class="kv"><span>المحاولات</span><b>'+a.length+'</b></div><div class="kv"><span>المتوسط</span><b>'+(avg===null?"-":avg+"%")+'</b></div>'+
       '<div class="kv"><span>أفضل نتيجة</span><b>'+(best===null?"-":best+"%")+'</b></div><div class="kv"><span>آخر محاولة</span><b>'+(a.length?fmt(a[0].ts):"-")+'</b></div></div>')});
-  $("rows").innerHTML=rows.length?rows.slice(0,50).map(r=>'<tr><td><b>'+esc(cap(r.user))+'</b></td><td class="en">'+esc(r.title||r.quiz)+'</td><td>'+r.score+' من '+r.total+'</td><td><span class="pill '+cls(pc(r))+'">'+pc(r)+'%</span></td><td>'+fmt(r.ts)+'</td></tr>').join(""):'<tr><td colspan="5" class="mut">لا توجد محاولات بعد</td></tr>';
+  chart(rows);page=0;table();
   const cnt={};rows.forEach(r=>r.wrong.forEach(id=>{(cnt[id]=cnt[id]||{n:0,u:new Set()}).n++;cnt[id].u.add(r.user)}));
-  const top=Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
-  $("weak").innerHTML=top.length?top.map(([id,c])=>'<div class="rv" style="margin-bottom:10px"><div class="rq">'+esc(QMAP[id]||id)+'</div><div class="mut">أخطأ فيه '+c.n+' مرة · '+[...c.u].map(cap).join("، ")+'</div></div>').join(""):'<div class="mut">لا أخطاء مسجلة بعد</div>';
+  const top=Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+  $("weak").innerHTML=top.length?top.map(([id,c])=>'<div class="rv" style="margin-bottom:10px"><div class="rq">'+esc(D.qtext[id]||id)+'</div><div class="mut">أخطأ فيه '+c.n+' مرة · '+[...c.u].map(cap).join("، ")+'</div></div>').join(""):'<div class="mut">لا أخطاء مسجلة</div>';
 }
-function enter(){const c=$("code").value.trim();
-  if(sha256(D.salt+"parent:"+c)!==D.parent){$("err").textContent="الرمز غير صحيح";return}
-  key=c;$("login").hidden=true;$("dash").hidden=false;$("wrap").classList.add("wide");load()}
+function table(){
+  const n=view.length,pages=Math.max(1,Math.ceil(n/PS));page=Math.min(page,pages-1);
+  $("cnt").textContent="("+n+")";$("pg").textContent=(page+1)+" / "+pages;$("pp").disabled=page===0;$("pn").disabled=page>=pages-1;
+  $("rows").innerHTML=n?view.slice(page*PS,page*PS+PS).map(r=>'<tr><td><b>'+esc(cap(r.user))+'</b></td><td class="en">'+esc(r.title||r.quiz)+'</td><td>'+r.score+' من '+r.total+'</td><td><span class="pill '+cls(pc(r))+'">'+pc(r)+'%</span></td><td>'+dur(r.seconds)+'</td><td>'+fmt(r.ts)+'</td></tr>').join(""):'<tr><td colspan="6" class="mut">لا توجد محاولات</td></tr>';
+}
+function chart(rows){
+  const W=640,H=200,P=30,box=$("chart");
+  if(rows.length<2){box.innerHTML='<div class="mut">يلزم محاولتان على الأقل لعرض التقدّم</div>';return}
+  const a=[...rows].sort((x,y)=>x.ts-y.ts),t0=a[0].ts,t1=a[a.length-1].ts||t0+1,span=Math.max(1,t1-t0);
+  const X=t=>P+(W-2*P)*((t-t0)/span),Y=p=>H-P-(H-2*P)*(p/100);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="cht">';
+  [0,50,100].forEach(g=>s+='<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#E5E7EB"/><text x="4" y="'+(Y(g)+4)+'" font-size="11" fill="#6B7280">'+g+'%</text>');
+  const us=[...new Set(a.map(r=>r.user))];
+  us.forEach(n=>{const pts=a.filter(r=>r.user===n);
+    s+='<polyline fill="none" stroke="'+colr(n)+'" stroke-width="2.5" points="'+pts.map(r=>X(r.ts)+","+Y(pc(r))).join(" ")+'"/>'+pts.map(r=>'<circle cx="'+X(r.ts)+'" cy="'+Y(pc(r))+'" r="4" fill="'+colr(n)+'"/>').join("")});
+  s+='</svg><div class="leg">'+us.map(n=>'<span><i style="background:'+colr(n)+'"></i>'+esc(cap(n))+'</span>').join("")+'</div>';
+  box.innerHTML=s;
+}
+["fu","fq","fs","fp","fo"].forEach(i=>$(i).onchange=render);
+$("pp").onclick=()=>{page--;table()};$("pn").onclick=()=>{page++;table()};
+$("csv").onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const l=[["الولد","الاختبار","الدرجة","من","النسبة","المدة بالثواني","التاريخ"].map(q).join(",")].concat(view.map(r=>[cap(r.user),r.title,r.score,r.total,pc(r)+"%",r.seconds,new Date(r.ts).toISOString()].map(q).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+l.join("\n")],{type:"text/csv"}));a.download="results.csv";a.click();
+};
+async function enter(){const c=$("code").value.trim();key=c;$("err").textContent="";
+  try{const d=await API.get({action:"results",key});if(!d.ok){$("err").textContent="الرمز غير صحيح أو الدخول موقوف مؤقتًا";return}
+    $("login").hidden=true;$("dash").hidden=false;$("wrap").classList.add("wide");load()}catch(e){$("err").textContent="تعذّر الاتصال"}}
 $("go").onclick=enter;$("code").onkeydown=e=>{if(e.key==="Enter")enter()};$("refresh").onclick=load;
