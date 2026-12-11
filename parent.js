@@ -37,7 +37,17 @@ function render(){
 function table(){
   const n=view.length,pages=Math.max(1,Math.ceil(n/PS));page=Math.min(page,pages-1);
   $("cnt").textContent="("+n+")";$("pg").textContent=(page+1)+" / "+pages;$("pp").disabled=page===0;$("pn").disabled=page>=pages-1;
-  $("rows").innerHTML=n?view.slice(page*PS,page*PS+PS).map(r=>'<tr><td><b>'+esc(cap(r.user))+'</b></td><td class="en">'+esc(r.title||r.quiz)+'</td><td>'+r.score+' من '+r.total+'</td><td><span class="pill '+cls(pc(r))+'">'+pc(r)+'%</span></td><td>'+dur(r.seconds)+'</td><td>'+fmt(r.ts)+'</td></tr>').join(""):'<tr><td colspan="6" class="mut">لا توجد محاولات</td></tr>';
+  $("rows").innerHTML=n?view.slice(page*PS,page*PS+PS).map((r,i)=>'<tr><td><b>'+esc(cap(r.user))+'</b></td><td class="en">'+esc(r.title||r.quiz)+'</td><td>'+r.score+' من '+r.total+'</td><td><span class="pill '+cls(pc(r))+'">'+pc(r)+'%</span></td><td>'+dur(r.seconds)+'</td><td>'+fmt(r.ts)+'</td><td><button type="button" class="act" data-i="'+(page*PS+i)+'">عرض ('+r.wrong.length+')</button></td></tr>').join(""):'<tr><td colspan="7" class="mut">لا توجد محاولات</td></tr>';
+  document.querySelectorAll("#rows .act").forEach(b=>b.onclick=()=>openRev(view[Number(b.dataset.i)],b));
+}
+async function openRev(r,b){
+  const box=$("rvbox"),card=$("rvcard");card.hidden=false;box.innerHTML='<div class="mut">جارٍ التحميل...</div>';card.scrollIntoView({behavior:"smooth",block:"start"});
+  try{
+    const R=await API.get({action:"areview",key,user:r.user,quiz:r.quiz,attempt:r.attempt});
+    if(!R.ok){box.innerHTML='<div class="mut">لا توجد تفاصيل لهذه المحاولة</div>';return}
+    box.innerHTML='<h3>'+esc(cap(r.user))+' — '+esc(r.title||r.quiz)+'</h3><div class="mut" style="margin-bottom:10px">'+fmt(r.ts)+'</div><div id="rvin"></div>';
+    window.renderReview($("rvin"),R,R.items.some(x=>!x.ok)?"w":"a");
+  }catch(e){box.innerHTML='<div class="mut">تعذّر الاتصال</div>'}
 }
 function chart(rows){
   const W=640,H=200,P=30,box=$("chart");
@@ -57,7 +67,7 @@ $("pp").onclick=()=>{page--;table()};$("pn").onclick=()=>{page++;table()};
 $("csv").onclick=()=>{
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const l=[["الولد","الاختبار","الدرجة","من","النسبة","المدة بالثواني","التاريخ"].map(q).join(",")].concat(view.map(r=>[cap(r.user),r.title,r.score,r.total,pc(r)+"%",r.seconds,new Date(r.ts).toISOString()].map(q).join(",")));
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+l.join("\n")],{type:"text/csv"}));a.download="results.csv";a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+l.join("\n")],{type:"text/csv"}));a.download="results.csv";a.click();
 };
 async function enter(){const c=$("code").value.trim();key=c;$("err").textContent="";
   try{const d=await API.get({action:"results",key});if(!d.ok){$("err").textContent="الرمز غير صحيح أو الدخول موقوف مؤقتًا";return}
