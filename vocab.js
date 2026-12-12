@@ -148,7 +148,7 @@ var $=function(i){return document.getElementById(i)},DAY=864e5,INT=[0,1,3,7,14,3
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var S={},cat="",qs="",shown=20,run=null;
 try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(pt);pt=setTimeout(push,800)}
 function st(w){return S[w.w]||null}
 function mastered(w){var s=st(w);return !!s&&s.k>=4}
 function isDue(w){var s=st(w);return !!s&&s.d<=Date.now()}
@@ -169,7 +169,7 @@ function home(){show("home");
   var list=pool.filter(function(w){var t=(w.w+" "+w.ar+" "+w.en).toLowerCase();return !qs||t.indexOf(qs.toLowerCase())>=0});
   var todayN=due.length+Math.min(10,nw.length);
   var h='<a class="bk" href="self.html">← اختبر نفسك</a><div class="mg"><div><small>الكلمات</small><b>'+W.length+'</b></div><div><small>متقنة</small><b style="color:var(--ok)">'+ms.length+'</b></div><div><small>للمراجعة اليوم</small><b style="color:#B45309">'+todayN+'</b></div></div>';
-  h+='<div class="cps">'+['',"p","f","w","s","r","l"].map(function(c){return'<button class="cp'+(cat===c?" on":"")+'" data-a="cat" data-c="'+c+'">'+(c?CAT[c]:"الكل")+'</button>'}).join("")+'</div>';
+  h+=synHTML();h+='<div class="cps">'+['',"p","f","w","s","r","l"].map(function(c){return'<button class="cp'+(cat===c?" on":"")+'" data-a="cat" data-c="'+c+'">'+(c?CAT[c]:"الكل")+'</button>'}).join("")+'</div>';
   h+='<div class="card"><button class="btn" data-a="rv" style="width:100%">ابدأ مراجعة اليوم</button><div class="row" style="margin-top:8px"><button class="btn ghost" data-a="qz" style="flex:1">اختبار (10)</button><button class="btn ghost" data-a="sp" style="flex:1">إملاء (10)</button></div><div class="mut" style="font-size:12px;margin-top:8px">المراجعة تستثني الكلمات الأساسية وتبقيها في الاختبار والإملاء. التقدم محفوظ في هذا المتصفح فقط.</div></div>';
   h+='<input id="srch" placeholder="ابحث عن كلمة" value="'+esc(qs)+'" style="margin:10px 0" autocomplete="off">';
   h+='<div id="wl">'+listHTML(list)+'</div>';
@@ -188,7 +188,7 @@ function grade(g){var r=run,w=r.q[r.i],retry=r.i>=r.n0,s=S[w.w]||{k:0,d:0,sp:0},
   if(g===0){s.k=0;s.d=Date.now()+DAY;if(!r.again[w.w]){r.again[w.w]=1;r.q.push(w)}}
   else if(!retry){if(g===1){s.k=Math.max(s.k,1);s.d=Date.now()+2*DAY}else{s.k=had&&s.k>0?Math.min(5,s.k+1):2;s.d=Date.now()+INT[s.k]*DAY}}
   else if(!had||!s.d){s.d=Date.now()+DAY}
-  if(!retry)r.g[g]++;S[w.w]=s;save();r.i++;r.rev=false;rCard()}
+  if(!retry)r.g[g]++;s.u=Date.now();S[w.w]=s;save();r.i++;r.rev=false;rCard()}
 function rDone(){var g=run.g;play('<div class="card" style="text-align:center"><div style="font-size:40px">🎉</div><h2>انتهت مراجعة اليوم</h2><div class="mut">أعرفها '+g[2]+' · تقريبًا '+g[1]+' · ما أعرفها '+g[0]+'</div><div class="mut" style="margin-top:8px;font-size:13px">الكلمات اللي ما تعرفها ترجع لك غدًا، والتي تعرفها تتباعد (3 ثم 7 ثم 14 ثم 30 يومًا).</div><button class="btn" data-a="end" style="width:100%;margin-top:14px">رجوع</button></div>')}
 function mkQ(w,pool){var same=pool.filter(function(x){return x.c===w.c&&x.w!==w.w}),oth=shuffle(same.length>=3?same:pool.filter(function(x){return x.w!==w.w})).slice(0,3),types=["ar","en"];if(bl(w))types.push("blank");
   var t=types[Math.floor(Math.random()*types.length)],all=shuffle(oth.concat([w])),o;
@@ -201,7 +201,7 @@ function qCard(){var r=run;if(r.i>=r.q.length)return qDone();var q=r.q[r.i];
   play(bar(r.i,r.q.length,"اختبار")+'<div class="card"><div class="mut" style="font-size:13px">'+ask+'</div><div dir="ltr" style="font-size:'+(q.t==="ar"?"28":"18")+'px;font-weight:700;margin:10px 0;text-align:left">'+esc(q.p)+'</div>'+q.o.map(function(x,i){return'<button class="opt" data-a="pk" data-i="'+i+'"'+(x.l?' dir="ltr" style="text-align:left"':'')+'>'+esc(x.t)+'</button>'}).join("")+'<div id="fb"></div></div>')}
 function pick(i){var r=run,q=r.q[r.i];if(r.a)return;r.a=true;var bs=document.querySelectorAll(".opt");
   q.o.forEach(function(x,k){if(x.ok)bs[k].classList.add("ok")});
-  if(q.o[i].ok)r.ok++;else{bs[i].classList.add("no");r.bad.push(q.w);var s=S[q.w.w]||{k:0,d:0,sp:0};s.k=0;s.d=Date.now()+DAY;S[q.w.w]=s;save()}
+  if(q.o[i].ok)r.ok++;else{bs[i].classList.add("no");r.bad.push(q.w);var s=S[q.w.w]||{k:0,d:0,sp:0};s.k=0;s.d=Date.now()+DAY;s.u=Date.now();S[q.w.w]=s;save()}
   $("fb").innerHTML='<div class="ex">'+esc(q.w.w)+' — '+esc(q.w.ar)+'<br>'+esc(q.w.ex)+'</div><button class="btn" data-a="nx" style="width:100%;margin-top:12px">التالي</button>'}
 function qDone(){var r=run;play('<div class="card" style="text-align:center"><div style="font-size:36px;font-weight:700">'+r.ok+' / '+r.q.length+'</div><div class="mut">نتيجة الاختبار</div>'+(r.bad.length?'<div style="margin-top:14px;text-align:start"><b>راجع هذي الكلمات:</b>'+r.bad.map(function(w){return'<div class="ex">'+esc(w.w)+' — '+esc(w.ar)+'</div>'}).join("")+'</div>':'<div style="margin-top:12px">ممتاز، لا أخطاء 👏</div>')+'<div class="row" style="margin-top:14px"><button class="btn ghost" data-a="qz" style="flex:1">اختبار آخر</button><button class="btn" data-a="end" style="flex:1">رجوع</button></div></div>')}
 function sp(){var pool=inCat();var pick=shuffle(pool).sort(function(a,b){return ((S[b.w]&&S[b.w].sp)||0)-((S[a.w]&&S[a.w].sp)||0)}).slice(0,10);
@@ -214,7 +214,7 @@ function sCard(){var r=run;if(r.i>=r.q.length)return sDone();var w=r.q[r.i];
 function chk(){var r=run,w=r.q[r.i],v=norm($("si").value);if(!v){$("fb").innerHTML='<div style="color:var(--bad);margin-top:8px">اكتب إجابتك أولًا</div>';return}
   var ok=v===norm(w.w);
   if(r.st==="a"){if(ok){r.ok++;r.i++;sCard();return}
-    r.bad.push(w);var s=S[w.w]||{k:0,d:0,sp:0};s.sp=(s.sp||0)+1;s.k=0;s.d=Date.now()+DAY;S[w.w]=s;save();r.st="b";sCard();return}
+    r.bad.push(w);var s=S[w.w]||{k:0,d:0,sp:0};s.sp=(s.sp||0)+1;s.k=0;s.d=Date.now()+DAY;s.u=Date.now();S[w.w]=s;save();r.st="b";sCard();return}
   if(ok){r.st="a";r.i++;sCard()}else{$("fb").innerHTML='<div style="color:var(--bad);margin-top:8px">ليست مطابقة. انسخها حرفًا بحرف.</div>'}}
 function sDone(){var r=run;play('<div class="card" style="text-align:center"><div style="font-size:36px;font-weight:700">'+r.ok+' / '+r.q.length+'</div><div class="mut">صحيحة من الذاكرة من أول مرة</div>'+(r.bad.length?'<div style="margin-top:14px;text-align:start"><b>كلمات تحتاج تدريب:</b>'+r.bad.map(function(w){return'<div class="ex">'+esc(w.w)+' — '+esc(w.ar)+'</div>'}).join("")+'</div>':'<div style="margin-top:12px">إملاء ممتاز 👏</div>')+'<div class="row" style="margin-top:14px"><button class="btn ghost" data-a="sp" style="flex:1">إملاء آخر</button><button class="btn" data-a="end" style="flex:1">رجوع</button></div></div>')}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
@@ -230,5 +230,22 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-a]")
   else if(a==="chk")chk();
   else if(a==="end"){run=null;home()}});
 document.addEventListener("input",function(e){if(e.target.id==="srch"){qs=e.target.value;shown=20;var l=inCat().filter(function(w){var t=(w.w+" "+w.ar+" "+w.en).toLowerCase();return !qs||t.indexOf(qs.toLowerCase())>=0});$("wl").innerHTML=listHTML(l)}});
+var CODE="",pt=null,syncState="",E="https://quiz-api.muqusai.workers.dev/",NAME="الوالد";
+try{CODE=localStorage.getItem("ielts.code")||""}catch(e){}
+function api(b){return fetch(E,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function push(){if(!CODE)return Promise.resolve();return api({action:"vput",name:NAME,code:CODE,data:S}).then(function(d){syncState=d.ok?"ok":"bad";paint()}).catch(function(){syncState="off";paint()})}
+function merge(r){Object.keys(r||{}).forEach(function(k){var a=S[k],b=r[k];if(!a||(b.u||0)>(a.u||0))S[k]=b});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function vget(code){return fetch(E+"?action=vget&name="+encodeURIComponent(NAME)+"&code="+encodeURIComponent(code)).then(function(r){return r.json()})}
+function pull(){return vget(CODE).then(function(d){if(!d.ok){syncState="bad";return}merge(d.data);return push()}).catch(function(){syncState="off"})}
+function synHTML(){var h;
+  if(!CODE)h='<div class="card" style="margin-bottom:10px"><b>احفظ تقدّمك بشكل دائم</b><div class="mut" style="font-size:13px;margin:4px 0 8px">أدخل رمز «اختبر نفسك» مرة واحدة، فيتزامن تقدمك بين كل أجهزتك.</div><div class="row"><input id="scode" type="password" inputmode="numeric" autocomplete="off" placeholder="الرمز" style="flex:1"><button class="btn" data-a="sc">حفظ</button></div><div id="scm" class="err"></div></div>';
+  else h='<div class="mut" style="font-size:13px;margin-bottom:8px">'+(syncState==="off"?"⚠️ تعذّر الاتصال، التقدم محفوظ على هذا الجهاز وسيتزامن لاحقًا":syncState==="bad"?"⚠️ الرمز لم يعد صحيحًا، أعد إدخاله من «اختبر نفسك»":"☁️ تقدمك محفوظ في حسابك على كل أجهزتك")+'</div>';
+  return'<div id="syn">'+h+'</div>'}
+function paint(){var el=$("syn");if(el)el.outerHTML=synHTML()}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a=sc]");if(!b)return;var v=$("scode").value.trim();if(!v){$("scm").textContent="اكتب الرمز";return}
+  $("scm").textContent="جارٍ التحقق...";
+  vget(v).then(function(d){if(!d.ok){$("scm").textContent=d.err==="locked"?"محاولات كثيرة، انتظر قليلًا":"الرمز غير صحيح";return}
+    CODE=v;try{localStorage.setItem("ielts.code",v)}catch(e){}merge(d.data);syncState="ok";push().then(function(){home()})}).catch(function(){$("scm").textContent="تعذّر الاتصال"})});
 home();
+if(CODE)pull().then(function(){if(!run)home()});
 })();
