@@ -5,7 +5,7 @@ const colorOf=n=>COL[n.toLowerCase()]||"#4F46E5";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 ERR.locked="هذا الاختبار مقفل، أرسل طلبًا للوالد من القائمة";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const show=id=>{["login","menu","play","result","rev"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)};
+const show=id=>{["login","menu","play","result","rev"].forEach(x=>$(x).hidden=x!==id);$("app").hidden=id==="login";document.body.classList.toggle("playing",id==="play");window.scrollTo(0,0)};
 const say=m=>{$("err").textContent=m||""};
 API.get({action:"names"}).then(d=>(d.names||[]).forEach(n=>{
   const b=document.createElement("button");b.className="chip";b.type="button";
