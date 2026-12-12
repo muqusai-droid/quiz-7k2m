@@ -25,5 +25,7 @@ input.sp{width:100%;font-size:20px;direction:ltr;text-align:left;padding:12px;bo
 </style></head><body>
 <header class="hero"><div class="logo">🔤</div><h1>كلمات IELTS</h1><p id="sub"></p></header>
 <main class="wrap"><section id="home"></section><section id="play" hidden></section></main>
+<script>try{localStorage.setItem("ielts.code","1")}catch(e){}</script>
 <script src="vocab.js?v=2"></script>
+<script>(function(){function fix(){var a=document.querySelector("#home .bk");if(a&&a.getAttribute("href")!=="parent.html"){a.setAttribute("href","parent.html");a.textContent="← لوحة الأب"}}fix();new MutationObserver(fix).observe(document.getElementById("home"),{childList:true})})()</script>
 </body></html>

@@ -17,7 +17,7 @@ const avc=(k,c)=>'<span class="av '+(c||"")+'" style="background:'+colr(k)+'">'+
 function nb(v,ic,l,b){return'<button class="nv'+(view===v?" on":"")+'" data-act="go" data-v="'+v+'"><span class="ic">'+ic+'</span><span>'+l+'</span>'+(b?'<span class="bdg">'+b+'</span>':"")+'</button>'}
 function nav(){let h='<div class="brand">📊 لوحة الأب</div>'+nb("home","🏠","الرئيسية")+nb("req","🔔","الطلبات",R.reqs.length||"")+'<div class="grp">الأبناء</div>';
   h+=kids().map(k=>nb("k:"+k,avc(k,"s"),esc(cap(k)))).join("");
-  h+='<div class="grp">أنا</div><a class="nv" href="self.html"><span class="ic">🧠</span><span>اختبر نفسك</span></a><div class="grp">النظام</div>'+nb("set","⚙️","الإعدادات");
+  h+='<div class="grp">أنا</div><a class="nv" href="self.html"><span class="ic">🧠</span><span>اختبر نفسك</span></a><a class="nv" href="vocab.html"><span class="ic">🔤</span><span>كلمات IELTS</span></a><div class="grp">النظام</div>'+nb("set","⚙️","الإعدادات");
   $("nav").innerHTML=h}
 function pager(total,page,per,act){const pages=Math.ceil(total/per);if(pages<=1)return"";
   const b=(n,l,on,dis)=>'<button type="button" data-act="'+act+'" data-n="'+n+'"'+(on?' class="on"':"")+(dis?" disabled":"")+'>'+l+'</button>';
