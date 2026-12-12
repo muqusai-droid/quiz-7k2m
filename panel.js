@@ -87,31 +87,38 @@ function chart(rows){const W=640,H=200,P=30,box=$("chart");
 
 const NOTOP=/^(true or false|fact or bluff.*|علوم|رياضيات|جغرافيا)$/i,PAL=["#4F46E5","#0EA5A4","#F59E0B","#DC2626","#7C3AED","#16A34A"];
 const subOf=r=>subjOf(r.quiz)||"أخرى";
-function prog(k,box){const rows=kr(k).sort((a,b)=>a.ts-b.ts);
+function prog(k,box){const s=st(k),rows=kr(k).sort((x,y)=>x.ts-y.ts);
   if(!rows.length){box.innerHTML='<div class="empty">لا توجد محاولات بعد</div>';return}
-  const subs=[...new Set(rows.map(subOf))];let h='<div class="sec" style="margin-top:0"><b>المواد</b></div><div class="cds">';
-  subs.forEach((s,i)=>{const a=rows.filter(r=>subOf(r)===s),avg=Math.round(a.reduce((t,r)=>t+pc(r),0)/a.length);let tr='—',tc="#6B7280";
+  const subs=[...new Set(rows.map(subOf))];if(s.psub&&subs.indexOf(s.psub)<0)s.psub="";
+  if(s.psub)return psubv(k,box,rows,subs);
+  let h='<div class="sec" style="margin-top:0"><b>المواد</b><span class="mut" style="font-size:13px">اضغط على المادة للتفاصيل</span></div><div class="cds">';
+  subs.forEach((sb,i)=>{const a=rows.filter(r=>subOf(r)===sb),avg=Math.round(a.reduce((t,r)=>t+pc(r),0)/a.length);let tr='—',tc="#6B7280";
     if(a.length>=2){const last=pc(a[a.length-1]),prev=a.slice(0,-1).reduce((t,r)=>t+pc(r),0)/(a.length-1),df=last-prev;if(df>=5){tr="↑ يتحسّن";tc="#16A34A"}else if(df<=-5){tr="↓ يتراجع";tc="#DC2626"}else tr="→ ثابت"}
-    h+='<div class="kc" style="cursor:default;border-top:4px solid '+PAL[i%6]+'"><div class="t"><b>'+esc(s)+'</b></div><div class="n"><b>'+avg+'%</b> متوسط · '+a.length+' محاولة</div><div class="w" style="color:'+tc+';font-weight:700">'+tr+'</div></div>'});
+    h+='<button type="button" class="kc" data-act="psub" data-s="'+esc(sb)+'" style="border-top:4px solid '+PAL[i%6]+'"><div class="t"><b>'+esc(sb)+'</b></div><div class="n"><b>'+avg+'%</b> متوسط · '+a.length+' محاولة</div><div class="w" style="color:'+tc+';font-weight:700">'+tr+'</div></button>'});
   h+='</div>';
-  const latest={};rows.forEach(r=>{latest[r.quiz]=r});const T={};
-  Object.values(latest).forEach(r=>{const s=subOf(r),wr=new Set(r.wrong||[]);
-    Object.keys(D.qtext).filter(id=>id.indexOf(r.quiz+"-")===0&&/^\d+$/.test(id.slice(r.quiz.length+1))).forEach(id=>{const m=String(D.qtext[id]).match(/^\s*\[([^\]]+)\]/);if(!m||NOTOP.test(m[1].trim()))return;
-      const key=s+"|"+m[1].trim(),o=T[key]||(T[key]={s,t:m[1].trim(),n:0,w:0});o.n++;if(wr.has(id))o.w++})});
-  const weak=Object.values(T).filter(o=>o.w>0).sort((a,b)=>b.w/b.n-a.w/a.n||b.w-a.w);
-  h+='<div class="sec"><b>مواضيع تحتاج مراجعة</b></div>';
-  h+=weak.length?'<div class="mut" style="margin-bottom:8px;font-size:13px">من آخر محاولة في كل اختبار</div>'+subs.map(s=>{const w=weak.filter(o=>o.s===s).slice(0,5);return w.length?'<div style="margin-bottom:12px"><div style="font-weight:700;margin-bottom:6px">'+esc(s)+'</div>'+w.map(o=>'<div class="lr"><div class="i"><b style="direction:ltr">'+esc(o.t)+'</b></div><span class="pill '+(o.w/o.n>=.5?"r":"m")+'">أخطأ '+o.w+' من '+o.n+'</span></div>').join("")+'</div>':""}).join(""):'<div class="okb">✅ لا أخطاء في آخر المحاولات</div>';
   const rt=kq(k).map(q=>{const a=rows.filter(r=>r.quiz===q.id);if(!a.length)return null;const l=a[a.length-1];return pc(l)<70&&a.length<q.max?{q,l,n:a.length}:null}).filter(Boolean);
-  h+='<div class="sec"><b>يستحق إعادة</b></div>'+(rt.length?rt.map(x=>'<div class="lr"><div class="i"><b>'+esc(x.q.title)+'</b><span>آخر نتيجة '+pc(x.l)+'% · بقي '+(x.q.max-x.n)+' محاولة</span></div></div>').join(""):'<div class="mut">لا يوجد</div>');
+  h+='<div class="sec"><b>يستحق إعادة</b></div>'+(rt.length?rt.map(x=>'<div class="lr"><div class="i"><b>'+esc(x.q.title)+'</b><span>'+esc(x.q.subject||"")+' · آخر نتيجة '+pc(x.l)+'% · بقي '+(x.q.max-x.n)+' محاولة</span></div></div>').join(""):'<div class="mut">لا يوجد</div>');
   h+='<div class="sec"><b>الدرجات عبر الوقت</b></div><div class="card" style="margin:0"><div id="chart"></div></div>';
   box.innerHTML=h;chartS(rows,subs)}
-function chartS(rows,subs){const W=640,H=200,P=30,box=$("chart");
+function psubv(k,box,rows,subs){const s=st(k),sb=s.psub,a=rows.filter(r=>subOf(r)===sb),avg=Math.round(a.reduce((t,r)=>t+pc(r),0)/a.length);
+  let h='<button type="button" class="lk" data-act="pback" style="margin-bottom:10px">→ رجوع للملخص</button><h3 style="margin:0 0 4px">'+esc(sb)+'</h3><div class="mut" style="margin-bottom:12px">متوسط '+avg+'% · '+a.length+' محاولة</div>';
+  h+='<div class="card" style="margin:0 0 14px"><div id="chart"></div></div>';
+  const qs=[...new Set(a.map(r=>r.quiz))];
+  h+='<div class="sec"><b>الاختبارات</b></div>'+qs.map(id=>{const z=a.filter(r=>r.quiz===id),l=z[z.length-1];return'<div class="lr"><div class="i"><b>'+esc(l.title||id)+'</b><span>'+z.length+' محاولة · الأفضل '+Math.max(...z.map(r=>pc(r)))+'%</span></div><span class="pill '+cls(pc(l))+'">'+pc(l)+'%</span></div>'}).join("");
+  const T={};qs.forEach(id=>{const r=a.filter(x=>x.quiz===id).pop(),wr=new Set(r.wrong||[]);
+    Object.keys(D.qtext).filter(q=>q.indexOf(id+"-")===0&&/^\d+$/.test(q.slice(id.length+1))).forEach(q=>{const m=String(D.qtext[q]).match(/^\s*\[([^\]]+)\]/);if(!m||NOTOP.test(m[1].trim()))return;
+      const key=m[1].trim(),o=T[key]||(T[key]={t:key,n:0,w:0,z:r.title||id});o.n++;if(wr.has(q))o.w++})});
+  const weak=Object.values(T).filter(o=>o.w>0).sort((x,y)=>y.w/y.n-x.w/x.n||y.w-x.w),WP=5,pages=Math.max(1,Math.ceil(weak.length/WP));if(s.wpg>pages)s.wpg=pages;if(!s.wpg)s.wpg=1;
+  h+='<div class="sec"><b>مواضيع تحتاج مراجعة ('+weak.length+')</b></div>';
+  h+=weak.length?weak.slice((s.wpg-1)*WP,s.wpg*WP).map(o=>'<div class="lr"><div class="i"><b style="direction:ltr">'+esc(o.t)+'</b><span>'+esc(o.z)+'</span></div><span class="pill '+(o.w/o.n>=.5?"r":"m")+'">أخطأ '+o.w+' من '+o.n+'</span></div>').join("")+pager(weak.length,s.wpg,WP,"wpg"):'<div class="okb">✅ لا أخطاء في آخر المحاولات</div>';
+  box.innerHTML=h;chartS(rows.filter(r=>subOf(r)===sb),[sb],subs.indexOf(sb))}
+function chartS(rows,subs,c0){c0=c0||0;const W=640,H=200,P=30,box=$("chart");
   if(rows.length<2){box.innerHTML='<div class="mut">يلزم محاولتان على الأقل</div>';return}
   const t0=rows[0].ts,span=Math.max(1,rows[rows.length-1].ts-t0),X=t=>P+(W-2*P)*((t-t0)/span),Y=p=>H-P-(H-2*P)*(p/100);
   let s='<svg viewBox="0 0 '+W+' '+H+'" class="cht">';
   [0,50,100].forEach(g=>s+='<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#E5E7EB"/><text x="4" y="'+(Y(g)+4)+'" font-size="11" fill="#6B7280">'+g+'%</text>');
-  subs.forEach((sb,i)=>{const a=rows.filter(r=>subOf(r)===sb),c=PAL[i%6];if(a.length>1)s+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+a.map(r=>X(r.ts)+","+Y(pc(r))).join(" ")+'"/>';s+=a.map(r=>'<circle cx="'+X(r.ts)+'" cy="'+Y(pc(r))+'" r="4" fill="'+c+'"/>').join("")});
-  s+='</svg><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">'+subs.map((sb,i)=>'<span style="font-size:13px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+PAL[i%6]+'"></span> '+esc(sb)+'</span>').join("")+'</div>';
+  subs.forEach((sb,i)=>{const a=rows.filter(r=>subOf(r)===sb),c=PAL[(i+c0)%6];if(a.length>1)s+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+a.map(r=>X(r.ts)+","+Y(pc(r))).join(" ")+'"/>';s+=a.map(r=>'<circle cx="'+X(r.ts)+'" cy="'+Y(pc(r))+'" r="4" fill="'+c+'"/>').join("")});
+  s+='</svg><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">'+subs.map((sb,i)=>'<span style="font-size:13px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+PAL[(i+c0)%6]+'"></span> '+esc(sb)+'</span>').join("")+'</div>';
   box.innerHTML=s}
 function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=D.rows.filter(r=>r.total&&r.status!=="void"&&lc(r.user)!==lc(SELF)).sort((a,b)=>b.ts-a.ts);
   const l=[["الولد","الاختبار","الدرجة","من","النسبة","المدة بالثواني","التاريخ"].map(q).join(",")].concat(rows.map(r=>[cap(r.user),r.title,r.score,r.total,pc(r)+"%",r.seconds,new Date(r.ts).toISOString()].map(q).join(",")));
@@ -123,6 +130,9 @@ async function act(b){const d=b.dataset,k=view.slice(2),a=d.act;
   if(a==="asub"){const s=st(k);s.asub=d.s;s.apg=1;return tabv(k)}
   if(a==="qpg"){st(k).pg=Number(d.n);return qlist(k)}
   if(a==="apg"){st(k).apg=Number(d.n);return alist(k)}
+  if(a==="psub"){const s=st(k);s.psub=d.s;s.wpg=1;return tabv(k)}
+  if(a==="pback"){st(k).psub="";return tabv(k)}
+  if(a==="wpg"){st(k).wpg=Number(d.n);return tabv(k)}
   if(a==="rev")return openRev(d.ts,d.u,d.q);
   if(a==="refresh"){b.disabled=true;await load();return}
   if(a==="csv")return csv();
