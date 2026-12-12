@@ -18,3 +18,7 @@ textarea{width:100%;padding:12px 14px;font:inherit;border:2px solid var(--line);
 .kidw{display:flex;gap:12px;align-items:center;padding:14px}
 .old{padding:14px}.old summary{cursor:pointer;font-weight:700}.old p{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:820px){#out{margin:0}}
+/* English, left-to-right */
+html[lang=en] .side{border-left:0;border-right:1px solid var(--line)}
+html[lang=en] .why b,html[lang=en] .ans span,html[lang=en] .ol em,html[lang=en] details.why summary,html[lang=en] .qt span{direction:ltr}
+@media(max-width:820px){html[lang=en] .side{border-right:0}}
