@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>اختبارات الأولاد</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css?v=4"></head><body>
+<title>اختبارات الأولاد</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="extra.css?v=4"><link rel="stylesheet" href="kid.css?v=1"></head><body>
 <header class="hero"><div class="logo">📚</div><h1>اختبارات الأولاد</h1><p id="sub">اختر اسمك وابدأ التحدي</p></header>
 <main class="wrap">
 <section id="login" class="card">
@@ -11,7 +11,11 @@
 </section>
 <section id="menu" hidden>
   <div class="card welcome"><div id="av" class="av"></div><div><h2 id="hello"></h2><div class="mut" id="sum"></div></div></div>
-  <div id="list"></div><button id="out" class="btn ghost">خروج</button>
+  <div class="kapp"><nav class="kside" id="kside"></nav><div class="kmain">
+    <button type="button" class="kban" id="kban" hidden>📓 ما كتبت مراجعة اليوم، اضغط هنا</button>
+    <div id="list"></div><div id="pane-d" hidden></div><div id="pane-w" hidden></div>
+  </div></div>
+  <button id="out" class="btn ghost">خروج</button>
 </section>
 <section id="play" hidden><div class="card">
   <div class="top"><span id="prog"></span><span id="ttl" class="en"></span></div>
@@ -33,6 +37,6 @@
   <div id="rvbox"></div>
 </section>
 </main>
-<script src="config.js?v=5"></script><script src="api.js?v=4"></script><script src="review.js?v=4"></script><script src="app.js?v=6"></script>
+<script src="config.js?v=5"></script><script src="api.js?v=4"></script><script src="review.js?v=4"></script><script src="app.js?v=6"></script><script src="kid.js?v=1"></script>
 <script src="rtl.js?v=4"></script>
 </body></html>

@@ -1,0 +1,23 @@
+.kapp{display:flex;gap:14px;align-items:flex-start}
+.kside{width:190px;flex:none;background:#fff;border-radius:20px;padding:12px;box-shadow:0 10px 30px rgba(79,70,229,.12);position:sticky;top:12px}
+.kn{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;color:var(--tx);cursor:pointer;text-align:start}
+.kn.on{background:#EEF2FF;color:var(--p);font-weight:700}
+.kmain{flex:1;min-width:0}
+.ksidew #out{margin-top:12px}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.subc{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px 14px;font:inherit;cursor:pointer;text-align:center}
+.subc:hover{border-color:var(--p)}.subc b{display:block;font-size:19px;margin-bottom:4px}.subc span{color:var(--mut);font-size:14px}.subc em{font-style:normal;color:var(--p);font-weight:700}
+.kback{border:0;background:#fff;color:var(--p);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.kh3{margin:14px 4px 10px}
+.knum{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.knum button{min-width:40px;height:40px;border:2px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}.knum button.on{background:var(--p);border-color:var(--p);color:#fff}
+.kban{display:block;width:100%;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:16px;padding:12px;margin-bottom:12px;font:inherit;font-weight:700;cursor:pointer}.kban[hidden]{display:none}
+textarea{width:100%;padding:12px 14px;font:inherit;border:2px solid var(--line);border-radius:14px;resize:vertical;outline:none}textarea:focus{border-color:var(--p)}
+.saved{margin-top:12px;background:var(--okbg);color:#14532D;border-radius:12px;padding:10px 14px}
+.wk{display:flex;gap:4px;margin:10px 0}.wk div{flex:1;text-align:center;color:var(--mut);font-size:12px}.wk i{display:block;font-style:normal;font-size:24px}.wk .on i{color:#F59E0B}
+.badge{display:inline-block;background:#FEF3C7;color:#78350F;border-radius:20px;padding:3px 12px;font-size:14px;font-weight:700;margin:4px 0 4px 6px}.badge.t{background:#EEF2FF;color:#3730A3}
+.kidw{display:flex;gap:12px;align-items:center;padding:14px}
+.old{padding:14px}.old summary{cursor:pointer;font-weight:700}.old p{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){.kapp{display:block}
+.kside{width:auto;position:static;display:flex;gap:6px;margin-bottom:12px;padding:8px}
+.kn{flex:1;flex-direction:column;gap:2px;font-size:13px;text-align:center;padding:8px 2px}}

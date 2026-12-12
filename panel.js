@@ -15,7 +15,7 @@ const kr=k=>D.rows.filter(r=>r.status!=="void"&&r.total&&lc(r.user)===k);
 const subjOf=id=>{const q=D.quizzes.find(x=>x.id===id);return q&&q.subject||""};
 const avc=(k,c)=>'<span class="av '+(c||"")+'" style="background:'+colr(k)+'">'+esc(cap(k)[0])+'</span>';
 function nb(v,ic,l,b){return'<button class="nv'+(view===v?" on":"")+'" data-act="go" data-v="'+v+'"><span class="ic">'+ic+'</span><span>'+l+'</span>'+(b?'<span class="bdg">'+b+'</span>':"")+'</button>'}
-function nav(){let h='<div class="brand">📊 لوحة الأب</div>'+nb("home","🏠","الرئيسية")+nb("req","🔔","الطلبات",R.reqs.length||"")+'<div class="grp">الأبناء</div>';
+function nav(){let h='<div class="brand">📊 لوحة الأب</div>'+nb("home","🏠","الرئيسية")+nb("req","🔔","الطلبات",R.reqs.length||"")+nb("day","📝","المراجعة اليومية")+'<div class="grp">الأبناء</div>';
   h+=kids().map(k=>nb("k:"+k,avc(k,"s"),esc(cap(k)))).join("");
   h+='<div class="grp">أنا</div><a class="nv" href="self.html"><span class="ic">🧠</span><span>اختبر نفسك</span></a><a class="nv" href="vocab.html"><span class="ic">🔤</span><span>كلمات IELTS</span></a><div class="grp">النظام</div>'+nb("set","⚙️","الإعدادات");
   $("nav").innerHTML=h}
@@ -63,8 +63,21 @@ function alist(k){const s=st(k),f=kr(k).filter(r=>!s.asub||subjOf(r.quiz)===s.as
 function setv(m){const ar=D.quizzes.filter(q=>String(q.open).toUpperCase()==="N");
   m.innerHTML='<h2>الإعدادات</h2><div class="pt">الأرشيف والتصدير</div><div class="sec" style="margin-top:0"><b>الأرشيف ('+ar.length+')</b></div>'+(ar.length?ar.map(q=>'<div class="qr"><div class="i"><b>'+esc(q.title)+'</b><span>'+esc(q.subject||"")+' · '+(q.users||[]).map(cap).join("، ")+'</span></div><button class="sb2 g" data-act="unarch" data-q="'+esc(q.id)+'">استعادة</button><button class="ib2" title="حذف نهائي" data-act="del" data-q="'+esc(q.id)+'">🗑</button></div>').join(""):'<div class="empty">الأرشيف فارغ. الاختبارات المؤرشفة تختفي عن الأبناء وتبقى نتائجها محفوظة.</div>')+
   '<div class="sec"><b>أدوات</b></div><div class="row"><button class="btn ghost" style="flex:1" data-act="refresh">تحديث البيانات</button><button class="btn ghost" style="flex:1" data-act="csv">تصدير النتائج CSV</button></div><p class="mut" style="margin-top:14px">لإلغاء محاولة: اكتب void في عمود status بتبويب results في الجدول.</p>'}
-function render(){nav();const m=$("main");if(view==="home")home(m);else if(view==="req")reqv(m);else if(view==="set")setv(m);else kidv(m)}
-function go(v){view=v;tab="q";render();window.scrollTo(0,0)}
+function render(){nav();const m=$("main");if(view==="home")home(m);else if(view==="req")reqv(m);else if(view==="set")setv(m);else if(view==="day")dayv(m);else kidv(m)}
+function go(v){view=v;tab="q";if(v==="day"){DD=null;dmsg="";loadDay("")}render();window.scrollTo(0,0)}
+let DD=null,dmsg="";const WD=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+async function loadDay(day,extra){let d;try{d=await API.get(Object.assign({action:"dailies",key,day:day||""},extra||{}))}catch(e){d=null}
+  if(d&&d.ok){DD=d;dmsg=""}else dmsg="تعذّر جلب المراجعة، حاول مرة أخرى";if(view==="day")dayv($("main"));return !!(d&&d.ok)}
+function dayv(m){let h='<h2>المراجعة اليومية</h2><div class="pt">وش كتب كل ولد</div>'+(dmsg?'<div class="alert">'+esc(dmsg)+' <button type="button" class="lk" data-act="dday" data-d="">إعادة المحاولة</button></div>':"");
+  if(!DD){m.innerHTML=h+(dmsg?"":'<div class="empty">جارٍ التحميل...</div>');return}
+  const days=[];for(let i=0;i<7;i++)days.push(new Date(Date.parse(DD.today)-i*864e5).toISOString().slice(0,10));
+  h+='<div class="fl"><div class="ch">'+days.map((d,i)=>'<button type="button" class="cp'+(d===DD.day?" on":"")+'" data-act="dday" data-d="'+d+'">'+(i===0?"اليوم":i===1?"أمس":WD[new Date(d).getUTCDay()]+" "+d.slice(8)+"/"+d.slice(5,7))+'</button>').join("")+'</div></div>';
+  h+=DD.kids.map(k=>{const e=k.entry;return'<div class="dk"><div class="dh">'+avc(k.user,"s")+'<b>'+esc(k.name)+'</b>'+(e?(e.cheer?'<span class="st d">👏 شجّعته</span>':'<button type="button" class="sb2" data-act="cheer" data-u="'+esc(k.user)+'">👏 شجّعه</button>'):'<span class="st l">ما كتب</span>')+'</div>'+
+    (e?[["وش سوى",e.done],["وش ذاكر",e.studied],["عليه بكرة",e.tomorrow],["إنجازه",e.win]].map(x=>'<div class="dr"><span>'+x[0]+'</span><p>'+esc(x[1])+'</p></div>').join(""):"")+'</div>'}).join("");
+  const B=DD.board;
+  h+='<div class="sec"><b>هذا الأسبوع (من الأحد)</b><span class="mut">هدف العيلة '+B.family.stars+' من '+B.family.goal+'</span></div>'+B.list.map(x=>'<div class="lr">'+avc(x.name,"s")+'<div class="i"><b style="direction:rtl;text-align:right">'+esc(x.name)+' · '+x.stars+' ⭐'+(x.badge?' · وسام '+x.badge:"")+'</b><span>'+x.days.map((v,i)=>(v?"★":"☆")+" "+WD[i]).join("  ")+'</span></div></div>').join("")+
+    '<div class="sec"><b>جائزة هذا الأسبوع</b></div><div class="fl"><input id="rwd" maxlength="200" placeholder="مثال: طلعة يوم الجمعة" value="'+esc(B.reward)+'"><button type="button" class="sb2" data-act="rwd">حفظ الجائزة</button></div>';
+  m.innerHTML=h}
 async function loadReqs(){let d;try{d=await API.get({action:"reqs",key})}catch(e){return}
   if(!d||!d.ok||!D)return;R=d;nav();if(view==="home")home($("main"));else if(view==="req")reqv($("main"))}
 async function load(){let d;try{d=await API.get({action:"results",key})}catch(e){alert("تعذّر جلب النتائج");return}
@@ -125,6 +138,9 @@ function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=D.rows
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+l.join("\n")],{type:"text/csv"}));a.download="results.csv";a.click()}
 async function act(b){const d=b.dataset,k=view.slice(2),a=d.act;
   if(a==="go")return go(d.v);
+  if(a==="dday"){b.disabled=true;return loadDay(d.d||(DD&&DD.day)||"")}
+  if(a==="cheer"){b.disabled=true;return loadDay(DD.day,{action:"cheer",user:d.u})}
+  if(a==="rwd"){b.disabled=true;const ok=await loadDay(DD.day,{action:"reward",text:$("rwd").value});if(ok)alert("انحفظت الجائزة");return}
   if(a==="tab"){tab=d.t;return kidv($("main"))}
   if(a==="subj"){const s=st(k);s.subj=d.s;s.pg=1;return tabv(k)}
   if(a==="asub"){const s=st(k);s.asub=d.s;s.apg=1;return tabv(k)}

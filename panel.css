@@ -50,3 +50,7 @@
 .side{position:sticky;top:0;z-index:20;width:auto;height:auto;border-left:0;border-bottom:1px solid var(--line);padding:8px;flex-direction:row;overflow-x:auto;gap:6px}
 .brand,.grp{display:none}.nv{width:auto;white-space:nowrap;padding:8px 14px;border:1px solid var(--line);border-radius:22px;font-size:15px;flex:none}.nv.on{border-color:var(--p)}
 .main{padding:18px 14px 60px}.fl input{width:100%}.mt b{font-size:19px}}
+.dk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.dh{display:flex;align-items:center;gap:10px}.dh b{flex:1;font-size:17px}
+.dr{display:flex;gap:12px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.dr span{width:90px;flex:none;color:var(--mut);font-size:14px}.dr p{margin:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+#rwd{flex:1;width:auto;min-width:200px}
