@@ -15,14 +15,13 @@ function calc(boy){
     return{e:e,all:all,p:p===null&&closed&&due?0:p,taken:!!f,due:due,title:(D.quizzes.find(q=>q.id===e.id)||{}).title||e.id}});
   const by={};rows.forEach(r=>{if(r.p!==null)(by[r.e.subject]=by[r.e.subject]||[]).push(r.p)});
   const subs=Object.keys(by).map(s=>({s:s,avg:by[s].reduce((a,b)=>a+b,0)/by[s].length}));
-  const pending=rows.filter(r=>r.due&&!r.taken&&!closed).length;
   const overall=subs.length?subs.reduce((a,b)=>a+b.avg,0)/subs.length:null;
-  return{rows:rows,subs:subs,overall:overall,ready:rows.length>0&&td>=WK.final&&pending===0,pending:pending,closed:closed}
+  return{rows:rows,subs:subs,overall:overall,ready:rows.length>0&&closed,closed:closed}
 }
 const r1=x=>(Math.round(x*10)/10)+"%";
 function weekv(m){
   if(!WK){m.innerHTML='<h2>التقييم الأسبوعي</h2><div class="empty">جارٍ التحميل...</div>';return}
-  let h='<h2>التقييم الأسبوعي</h2><div class="pt">الأسبوع من '+esc(WK.week)+' · الإغلاق '+esc(WK.final)+' · الجائزة من '+WK.threshold+'% بمادتين على الأقل · تُحسب المحاولة الأولى فقط</div>';
+  let h='<h2>التقييم الأسبوعي</h2><div class="pt">الأسبوع من '+esc(WK.week)+' · يُغلق الأربعاء '+esc(WK.final)+' الساعة 12 منتصف الليل · الجائزة من '+WK.threshold+'% بمادتين على الأقل · تُحسب المحاولة الأولى فقط</div>';
   kids().forEach(k=>{
     const c=calc(k);
     h+='<div class="sec"><b>'+avc(k)+' '+esc(cap(k))+'</b></div>';
@@ -34,7 +33,7 @@ function weekv(m){
     if(c.overall!==null){
       const ok=c.overall>=WK.threshold,enough=c.subs.length>=WK.minSubjects;
       h+='<div class="'+(c.ready?(ok&&enough?"okb":"alert"):"empty")+'" style="margin-top:8px"><b>الأوفرول'+(c.ready?'':' (مؤقت)')+': '+r1(c.overall)+'</b><br>'+
-        (!c.ready?'ينتظر انتهاء الأسبوع ('+c.pending+' اختبار معلّق)':ok&&enough?'🎮 الجائزة مفتوحة تلقائيًا (PC)':ok?'⚠️ تجاوز '+WK.threshold+' لكن بمادة واحدة فقط: القرار لك':'📚 أقل من '+WK.threshold+': اختبارات الخميس للمواد المقيّمة فقط')+'</div>'}
+        (!c.ready?'يُحسب نهائيًا عند إغلاق الأسبوع (الأربعاء 12 منتصف الليل)':ok&&enough?'🎮 الجائزة مفتوحة تلقائيًا (PC)':ok?'⚠️ تجاوز '+WK.threshold+' لكن بمادة واحدة فقط: القرار لك':'📚 أقل من '+WK.threshold+': اختبارات الخميس للمواد المقيّمة فقط')+'</div>'}
   });
   m.innerHTML=h}
 })();

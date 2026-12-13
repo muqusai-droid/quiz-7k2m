@@ -9,16 +9,15 @@ const ent=id=>WK&&(WK.quizzes||[]).find(e=>e.id===id);
 const first=Q=>(Q.atts||[]).find(a=>a.a===1);
 const pct=a=>a&&a.total?a.score/a.total*100:null;
 const U=()=>typeof user!=="undefined"&&user&&typeof list!=="undefined"?list:null;
+const waiting=e=>e.day>today()||(e.day===today()&&hm()<e.opens);
 function calc(){
   const L=U(),td=today(),closed=td>WK.final;
   const rows=(WK.quizzes||[]).map(e=>({e:e,Q:L.find(q=>q.id===e.id)})).filter(x=>x.Q).map(x=>{
     const p=pct(first(x.Q)),due=x.e.day<=td;return{e:x.e,Q:x.Q,taken:p!==null,due:due,p:p===null&&closed&&due?0:p}});
   const by={};rows.forEach(r=>{if(r.p!==null)(by[r.e.subject]=by[r.e.subject]||[]).push(r.p)});
   const subs=Object.keys(by).map(s=>({s:s,avg:by[s].reduce((a,b)=>a+b,0)/by[s].length}));
-  const pending=rows.filter(r=>r.due&&!r.taken&&!closed).length;
-  const ready=rows.length>0&&td>=WK.final&&pending===0;
   const overall=subs.length?subs.reduce((a,b)=>a+b.avg,0)/subs.length:null;
-  return{rows:rows,subs:subs,ready:ready,overall:overall,closed:closed}
+  return{rows:rows,subs:subs,ready:rows.length>0&&closed,overall:overall,closed:closed}
 }
 function cardHTML(){
   const c=calc();
@@ -33,7 +32,7 @@ function cardHTML(){
     else v="Not taken yet";
     h+='<div style="display:flex;justify-content:space-between;margin-top:8px"><span>'+esc(r.e.subject)+' · '+esc(r.e.day)+'</span><b>'+v+'</b></div>'});
   h+='<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb">';
-  if(!c.ready)h+='<span style="opacity:.75">Your overall appears after the last assessment of the week.</span>';
+  if(!c.ready)h+='<span style="opacity:.75">Your overall appears when the week closes (Wednesday midnight).</span>';
   else{
     const ov=Math.round(c.overall*10)/10,ok=c.overall>=WK.threshold,enough=c.subs.length>=WK.minSubjects;
     h+='<div>Overall: <b>'+ov+'%</b></div><div style="margin-top:6px">'+
@@ -46,10 +45,10 @@ function dec(){
     w.setAttribute("data-wk","1");
     const t=w.querySelector(".i b");if(!t)return;
     const Q=L.find(q=>q.title===t.textContent),e=Q&&ent(Q.id);if(!e)return;
-    const left=Q.max-Q.used,st=w.querySelector(".st"),sp=w.querySelector(".i span");
+    const st=w.querySelector(".st"),sp=w.querySelector(".i span");
     if(sp)sp.textContent+=" · 📌 Assessment: first attempt counts";
-    if(Q.lock&&Q.req!=="approved"&&left>0){
-      if(st){st.className="st l";st.textContent=(e.day===today()&&hm()<e.opens)?"🕕 Opens today at "+t12(e.opens)+" — study until then":"🔒 Opening soon"}
+    if(waiting(e)){
+      if(st){st.className="st l";st.textContent="🕕 Opens "+(e.day===today()?"today":e.day)+" at "+t12(e.opens)+" — study until then"}
       w.querySelectorAll("button.sb2:not(.g)").forEach(b=>b.remove())}
     w.querySelectorAll("button.sb2.g").forEach(b=>{const m=b.textContent.match(/Review (\d+)/);if(m)b.textContent+=m[1]==="1"?" · counted":" · not counted"});
     w.querySelectorAll("button.sb2:not(.g)").forEach(b=>{if(b.textContent==="Retry")b.textContent="Practice again (not counted)"})
