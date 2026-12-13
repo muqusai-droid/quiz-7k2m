@@ -1,7 +1,7 @@
 (function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let WK=null;
+let WK=null,stars="";
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
 const hm=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit"});
 const t12=s=>{const p=s.split(":").map(Number),h=p[0];return((h+11)%12+1)+":"+String(p[1]).padStart(2,"0")+(h>=12?" PM":" AM")};
@@ -10,33 +10,39 @@ const first=Q=>(Q.atts||[]).find(a=>a.a===1);
 const pct=a=>a&&a.total?a.score/a.total*100:null;
 const U=()=>typeof user!=="undefined"&&user&&typeof list!=="undefined"?list:null;
 const waiting=e=>e.day>today()||(e.day===today()&&hm()<e.opens);
+const r1=x=>String(Math.round(x*10)/10);
 function calc(){
-  const L=U(),td=today(),closed=td>WK.final;
-  const rows=(WK.quizzes||[]).map(e=>({e:e,Q:L.find(q=>q.id===e.id)})).filter(x=>x.Q).map(x=>{
-    const p=pct(first(x.Q)),due=x.e.day<=td;return{e:x.e,Q:x.Q,taken:p!==null,due:due,p:p===null&&closed&&due?0:p}});
-  const by={};rows.forEach(r=>{if(r.p!==null)(by[r.e.subject]=by[r.e.subject]||[]).push(r.p)});
-  const subs=Object.keys(by).map(s=>({s:s,avg:by[s].reduce((a,b)=>a+b,0)/by[s].length}));
-  const overall=subs.length?subs.reduce((a,b)=>a+b.avg,0)/subs.length:null;
-  return{rows:rows,subs:subs,ready:rows.length>0&&closed,overall:overall,closed:closed}
+  const L=U(),td=today(),closed=td>WK.final,T=WK.threshold;
+  const rows=(WK.quizzes||[]).map(e=>({e:e,Q:L.find(q=>q.id===e.id)})).filter(x=>x.Q).map(x=>({e:x.e,p:pct(first(x.Q)),due:x.e.day<=td}));
+  const by={};rows.forEach(r=>{const s=by[r.e.subject]=by[r.e.subject]||{s:r.e.subject,v:[],e:r.e};
+    if(r.p!==null)s.v.push(r.p);else if(closed&&r.due)s.v.push(0)});
+  const subs=Object.values(by).map(s=>({s:s.s,e:s.e,done:s.v.length>0,avg:s.v.length?s.v.reduce((a,b)=>a+b,0)/s.v.length:null}));
+  const N=closed?subs.length:Math.max(WK.slots||4,subs.length);
+  const taken=subs.filter(s=>s.done),sumT=taken.reduce((a,s)=>a+s.avg,0),r=N-taken.length;
+  const bal=N?(sumT+100*r)/N:null;
+  const need=r>0?(T*N-sumT)/r:null;
+  return{subs:subs,N:N,bal:bal,r:r,need:need,closed:closed,ok:bal!==null&&bal>=T&&subs.length>=WK.minSubjects,T:T}
 }
 function cardHTML(){
   const c=calc();
-  let h='<div id="wkc" style="margin:12px 0;padding:12px;border:1px solid #e5e7eb;border-radius:12px"><b>📌 Weekly assessment</b>';
-  if(!c.rows.length)return h+'<div style="margin-top:8px;opacity:.7">No assessments this week</div></div>';
-  c.rows.forEach(r=>{
-    let v;
-    if(r.taken)v=Math.round(r.p*10)/10+"%";
-    else if(r.p===0)v="Not taken (0)";
-    else if(r.e.day===today()&&hm()<r.e.opens)v="Opens "+t12(r.e.opens);
-    else if(r.e.day>today())v="Coming "+r.e.day;
-    else v="Not taken yet";
-    h+='<div style="display:flex;justify-content:space-between;margin-top:8px"><span>'+esc(r.e.subject)+' · '+esc(r.e.day)+'</span><b>'+v+'</b></div>'});
-  h+='<div style="margin-top:10px;padding-top:8px;border-top:1px solid #e5e7eb">';
-  if(!c.ready)h+='<span style="opacity:.75">Your overall appears when the week closes (Wednesday midnight).</span>';
-  else{
-    const ov=Math.round(c.overall*10)/10,ok=c.overall>=WK.threshold,enough=c.subs.length>=WK.minSubjects;
-    h+='<div>Overall: <b>'+ov+'%</b></div><div style="margin-top:6px">'+
-      (ok&&enough?'🎮 PC time is unlocked!':ok?'⏳ Dad will decide about the reward':'📚 Thursday retakes are coming — review your weak topics')+'</div>'}
+  const trk='background:rgba(127,127,127,.25)';
+  let h='<div id="wkc" style="margin:14px 0;padding:14px;border:1px solid rgba(127,127,127,.3);border-radius:14px">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center"><b>📌 Weekly balance</b>'+(stars?'<span title="Daily review stars" style="font-size:14px">⭐ '+esc(stars)+'</span>':'')+'</div>';
+  if(!c.subs.length)return h+'<div style="margin-top:8px;opacity:.7">No assessments this week</div></div>';
+  const col=c.bal>=c.T?"#16a34a":"#f59e0b";
+  h+='<div style="font-size:30px;font-weight:700;margin-top:6px;color:'+col+'">'+r1(c.bal)+'%'+(c.closed?' <span style="font-size:14px;font-weight:500;opacity:.7">final</span>':'')+'</div>';
+  h+='<div style="position:relative;height:12px;'+trk+';border-radius:8px;margin:10px 0"><div style="width:'+Math.max(0,Math.min(100,c.bal))+'%;height:100%;border-radius:8px;background:'+col+'"></div><div style="position:absolute;left:'+c.T+'%;top:-4px;bottom:-4px;width:2px;background:currentColor;opacity:.7"></div></div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+  c.subs.forEach(s=>{
+    const t=s.done?esc(s.s)+' '+r1(s.avg):waiting(s.e)&&s.e.day===today()?esc(s.s)+' · '+t12(s.e.opens):esc(s.s)+' —';
+    h+='<span style="padding:4px 10px;border-radius:999px;font-size:13px;'+(s.done?'background:rgba(22,163,74,.15)':trk)+'">'+t+'</span>'});
+  for(let i=c.subs.length;i<c.N;i++)h+='<span style="padding:4px 10px;border-radius:999px;font-size:13px;opacity:.6;'+trk+'">Day ? —</span>';
+  h+='</div><div style="margin-top:10px;font-size:14px">';
+  if(c.closed)h+=c.ok?'🎮 PC time is unlocked!':c.bal>=c.T?'⏳ Dad will decide about the reward':'📚 Thursday retakes are coming — review your weak topics';
+  else if(c.need===null)h+='All done';
+  else if(c.need<=0)h+='✅ You are safe — keep it up';
+  else if(c.need>100)h+='⚠️ Even perfect scores will not reach '+c.T+'% now — Thursday retakes likely';
+  else h+='🎯 Need an average of <b>'+Math.ceil(c.need)+'+</b> on the remaining '+c.r+' to unlock PC';
   return h+'</div></div>'
 }
 function dec(){
@@ -55,7 +61,12 @@ function dec(){
   })
 }
 function card(){
-  const L=U(),p=$("pane-h");if(!L||!WK||!p||$("wkc"))return;
+  const L=U(),p=$("pane-h");if(!L||!WK||!p)return;
+  const mt=p.querySelector(".mt");
+  if(mt){const b=mt.querySelector("div b");if(b&&/\d/.test(b.textContent))stars=b.textContent.trim();
+    const pv=mt.previousElementSibling;if(pv&&pv.classList.contains("sec"))pv.remove();mt.remove();
+    const old=$("wkc");if(old)old.remove()}
+  if($("wkc"))return;
   const k=p.querySelector(".kh");if(k)k.insertAdjacentHTML("afterend",cardHTML())
 }
 function run(){try{dec();card()}catch(e){}}
