@@ -24,7 +24,7 @@ function calc(){
   return{subs:subs,N:N,bal:bal,r:r,need:need,closed:closed,ok:bal!==null&&bal>=T&&subs.length>=WK.minSubjects,T:T}
 }
 function cardHTML(){
-  const c=calc();
+  const c=calc(),L=U();
   const trk='background:rgba(127,127,127,.25)';
   let h='<div id="wkc" style="margin:14px 0;padding:14px;border:1px solid rgba(127,127,127,.3);border-radius:14px">';
   h+='<div style="display:flex;justify-content:space-between;align-items:center"><b>📌 Weekly balance</b>'+(stars?'<span title="Daily review stars" style="font-size:14px">⭐ '+esc(stars)+'</span>':'')+'</div>';
@@ -43,7 +43,10 @@ function cardHTML(){
   else if(c.need<=0)h+='✅ You are safe — keep it up';
   else if(c.need>100)h+='⚠️ Even perfect scores will not reach '+c.T+'% now — Thursday retakes likely';
   else h+='🎯 Need an average of <b>'+Math.ceil(c.need)+'+</b> on the remaining '+c.r+' to unlock PC';
-  return h+'</div></div>'
+  h+='</div>';
+  (WK.quizzes||[]).map(e=>({e:e,Q:L.find(q=>q.id===e.id)})).filter(x=>x.Q&&x.Q.used>0&&x.Q.max-x.Q.used>0&&!waiting(x.e)).forEach(x=>{
+    h+='<div style="margin-top:8px"><button type="button" class="sb2" data-retry="'+esc(x.Q.id)+'">Practice again: '+esc(x.e.subject)+' (not counted)</button></div>'});
+  return h+'</div>'
 }
 function dec(){
   const L=U();if(!L||!WK)return;
@@ -51,10 +54,13 @@ function dec(){
     w.setAttribute("data-wk","1");
     const t=w.querySelector(".i b");if(!t)return;
     const Q=L.find(q=>q.title===t.textContent),e=Q&&ent(Q.id);if(!e)return;
-    const st=w.querySelector(".st"),sp=w.querySelector(".i span");
+    const st=w.querySelector(".st"),sp=w.querySelector(".i span"),inList=!!w.closest("#list");
     if(sp)sp.textContent+=" · 📌 Assessment: first attempt counts";
     if(waiting(e)){
       if(st){st.className="st l";st.textContent="🕕 Opens "+(e.day===today()?"today":e.day)+" at "+t12(e.opens)+" — study until then"}
+      w.querySelectorAll("button.sb2:not(.g)").forEach(b=>b.remove())}
+    else if(inList){
+      if(st){st.className="st l";st.textContent="📌 Assessment — start it from the Home page"}
       w.querySelectorAll("button.sb2:not(.g)").forEach(b=>b.remove())}
     w.querySelectorAll("button.sb2.g").forEach(b=>{const m=b.textContent.match(/Review (\d+)/);if(m)b.textContent+=m[1]==="1"?" · counted":" · not counted"});
     w.querySelectorAll("button.sb2:not(.g)").forEach(b=>{if(b.textContent==="Retry")b.textContent="Practice again (not counted)"})
@@ -67,7 +73,8 @@ function card(){
     const pv=mt.previousElementSibling;if(pv&&pv.classList.contains("sec"))pv.remove();mt.remove();
     const old=$("wkc");if(old)old.remove()}
   if($("wkc"))return;
-  const k=p.querySelector(".kh");if(k)k.insertAdjacentHTML("afterend",cardHTML())
+  const k=p.querySelector(".kh");if(k){k.insertAdjacentHTML("afterend",cardHTML());
+    document.querySelectorAll("#wkc [data-retry]").forEach(b=>b.onclick=()=>start(b.dataset.retry))}
 }
 function run(){try{dec();card()}catch(e){}}
 fetch("week.json?x="+Date.now()).then(r=>r.json()).then(j=>{WK=j;run()}).catch(()=>{});
