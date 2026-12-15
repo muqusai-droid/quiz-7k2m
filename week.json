@@ -32,6 +32,13 @@
    "subject": "Chemistry",
    "day": "2026-12-14",
    "opens": "18:30"
+  },
+  {
+   "id": "qays-math9-t1",
+   "boy": "qays",
+   "subject": "Math",
+   "day": "2026-12-15",
+   "opens": "18:30"
   }
  ]
 }
