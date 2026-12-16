@@ -30,7 +30,7 @@ function cardHTML(){
   h+='<div style="display:flex;justify-content:space-between;align-items:center"><b>📌 Weekly balance</b>'+(stars?'<span title="Daily review stars" style="font-size:14px">⭐ '+esc(stars)+'</span>':'')+'</div>';
   if(!c.subs.length)return h+'<div style="margin-top:8px;opacity:.7">No assessments this week</div></div>';
   const col=c.bal>=c.T?"#16a34a":"#f59e0b";
-  h+='<div style="font-size:30px;font-weight:700;margin-top:6px;color:'+col+'">'+r1(c.bal)+'%'+(c.closed?' <span style="font-size:14px;font-weight:500;opacity:.7">final</span>':'')+'</div>';
+  h+='<div style="font-size:30px;font-weight:700;margin-top:6px;color:'+col+'">'+r1(c.bal)+'%'+(c.closed||c.r===0?' <span style="font-size:14px;font-weight:500;opacity:.7">final</span>':'')+'</div>';
   h+='<div style="position:relative;height:12px;'+trk+';border-radius:8px;margin:10px 0"><div style="width:'+Math.max(0,Math.min(100,c.bal))+'%;height:100%;border-radius:8px;background:'+col+'"></div><div style="position:absolute;left:'+c.T+'%;top:-4px;bottom:-4px;width:2px;background:currentColor;opacity:.7"></div></div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
   c.subs.forEach(s=>{
@@ -38,10 +38,10 @@ function cardHTML(){
     h+='<span style="padding:4px 10px;border-radius:999px;font-size:13px;'+(s.done?'background:rgba(22,163,74,.15)':trk)+'">'+t+'</span>'});
   for(let i=c.subs.length;i<c.N;i++)h+='<span style="padding:4px 10px;border-radius:999px;font-size:13px;opacity:.6;'+trk+'">Day ? —</span>';
   h+='</div><div style="margin-top:10px;font-size:14px">';
-  if(c.closed)h+=c.ok?'🎮 PC time is unlocked!':c.bal>=c.T?'⏳ Dad will decide about the reward':'📚 Thursday retakes are coming — review your weak topics';
+  if(c.closed||c.r===0)h+=c.ok?'<div style="font-size:16px;font-weight:600;color:#16a34a">🎁 Congratulations! Your average is '+r1(c.bal)+'% — your reward: the PC is unlocked for you tomorrow after school, God willing.</div><div dir="rtl" style="margin-top:6px;font-size:16px;font-weight:600;color:#16a34a">🎁 مبروك! معدلك '+r1(c.bal)+'% — هديتك: فتح لك البي سي بكرة إن شاء الله بعد المدرسة.</div>':'<div style="font-size:16px;font-weight:600;color:#d97706">📚 Your average is '+r1(c.bal)+'% (below '+c.T+'%). You will be re-tested tomorrow, God willing: ONE test covering all 4 subjects, 100 questions.</div><div dir="rtl" style="margin-top:6px;font-size:16px;font-weight:600;color:#d97706">📚 معدلك '+r1(c.bal)+'% (أقل من '+c.T+'%). راح يعاد عليك غدًا إن شاء الله اختبار الـ4 مواد كاملة: اختبار واحد من 100 سؤال.</div>';
   else if(c.need===null)h+='All done';
   else if(c.need<=0)h+='✅ You are safe — keep it up';
-  else if(c.need>100)h+='⚠️ Even perfect scores will not reach '+c.T+'% now — Thursday retakes likely';
+  else if(c.need>100)h+='⚠️ Even perfect scores will not reach '+c.T+'% now — a re-test tomorrow is likely';
   else h+='🎯 Need an average of <b>'+Math.ceil(c.need)+'+</b> on the remaining '+c.r+' to unlock PC';
   h+='</div>';
   (WK.quizzes||[]).map(e=>({e:e,Q:L.find(q=>q.id===e.id)})).filter(x=>x.Q&&x.Q.used>0&&x.Q.max-x.Q.used>0&&!waiting(x.e)).forEach(x=>{
