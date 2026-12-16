@@ -4,4 +4,6 @@
 {"id":"qusai-bio10-t1","boy":"qusai","subject":"Biology","day":"2026-12-14","opens":"18:30"},
 {"id":"qays-chem9-t1","boy":"qays","subject":"Chemistry","day":"2026-12-14","opens":"18:30"},
 {"id":"qays-math9-t3","boy":"qays","subject":"Math","day":"2026-12-15","opens":"18:30"},
-{"id":"qusai-math10-t5","boy":"qusai","subject":"Math","day":"2026-12-15","opens":"18:30"}]}
+{"id":"qusai-math10-t5","boy":"qusai","subject":"Math","day":"2026-12-15","opens":"18:30"},
+{"id":"qays-physics9-t2","boy":"qays","subject":"Physics","day":"2026-12-16","opens":"18:30"},
+{"id":"qusai-physics10-t4","boy":"qusai","subject":"Physics","day":"2026-12-16","opens":"18:30"}]}
