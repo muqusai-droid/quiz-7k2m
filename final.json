@@ -1,0 +1,24 @@
+{
+ "boy": "qusai",
+ "day": "2026-12-17",
+ "opens": "17:00",
+ "threshold": 90,
+ "parts": [
+  {
+   "id": "qusai-final-1-bio",
+   "subject": "Biology"
+  },
+  {
+   "id": "qusai-final-2-chem",
+   "subject": "Chemistry"
+  },
+  {
+   "id": "qusai-final-3-math",
+   "subject": "Math"
+  },
+  {
+   "id": "qusai-final-4-phys",
+   "subject": "Physics"
+  }
+ ]
+}
