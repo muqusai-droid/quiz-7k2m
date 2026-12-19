@@ -51,14 +51,11 @@ function dec(){
     w.setAttribute("data-wk","1");
     const t=w.querySelector(".i b");if(!t)return;
     const Q=L.find(q=>q.title===t.textContent),e=Q&&ent(Q.id);if(!e)return;
-    const st=w.querySelector(".st"),sp=w.querySelector(".i span"),inList=!!w.closest("#list");
+    const st=w.querySelector(".st"),sp=w.querySelector(".i span");
     if(sp)sp.textContent+=" · 📌 Assessment: first attempt counts";
     if(Q.wait){}
     else if(waiting(e)){
       if(st){st.className="st l";st.textContent="🕕 Opens "+(e.day===today()?"today":e.day)+" at "+t12(e.opens)+" — study until then"}
-      w.querySelectorAll("button.sb2:not(.g)").forEach(b=>b.remove())}
-    else if(inList){
-      if(st){st.className="st l";st.textContent="📌 Assessment — start it from the Home page"}
       w.querySelectorAll("button.sb2:not(.g)").forEach(b=>b.remove())}
     w.querySelectorAll("button.sb2.g").forEach(b=>{const m=b.textContent.match(/Review (\d+)/);if(m)b.textContent+=m[1]==="1"?" · counted":" · not counted"});
     w.querySelectorAll("button.sb2:not(.g)").forEach(b=>{if(b.textContent==="Retry")b.textContent="Practice again (not counted)"})

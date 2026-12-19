@@ -41,7 +41,7 @@ function cards(box){
   box.appendChild(g)}
 function home(){
   const box=$("pane-h"),atts=list.flatMap(Q=>Q.atts||[]).filter(a=>a.total),avg=atts.length?Math.round(atts.reduce((t,a)=>t+a.score/a.total*100,0)/atts.length)+"%":"-";
-  const me=W&&W.board.list.find(x=>x.name===W.me),todo=list.filter(Q=>!Q.used&&Q.max>0).reverse();
+  const me=W&&W.board.list.find(x=>x.name===W.me),can=Q=>!Q.wait&&(!Q.lock||Q.req==="approved")?0:1,/* المفتوح الآن أولًا */todo=list.filter(Q=>!Q.used&&Q.max>0).reverse().sort((a,b)=>can(a)-can(b));
   box.innerHTML='<div class="kh"><div class="av" style="background:'+colorOf(user)+'">'+esc(user[0])+'</div><div><h2>Hi '+esc(user)+'</h2><div class="mut">What\'s on for today?</div></div></div>';
   if(W&&!todayEntry()){box.insertAdjacentHTML("beforeend",'<div class="alert"><h3>📝 You haven\'t written today\'s review</h3><button type="button" class="sb2" id="kgo">Write it and get your star ⭐</button></div>')}
   else if(W)box.insertAdjacentHTML("beforeend",'<div class="okb">✅ Today\'s review is saved</div>');
