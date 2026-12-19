@@ -8,4 +8,9 @@
 {"id": "qays-physics9-t2", "boy": "qays", "subject": "Physics", "day": "2026-12-16", "opens": "18:30"},
 {"id": "qusai-physics10-t4", "boy": "qusai", "subject": "Physics", "day": "2026-12-16", "opens": "18:30"},
 {"id": "qays-chem9-t2", "boy": "qays", "subject": "Chemistry", "day": "2026-12-19", "opens": "16:00"},
-{"id": "qusai-bio10-t2", "boy": "qusai", "subject": "Biology", "day": "2026-12-19", "opens": "16:00"}]}
+{"id": "qusai-bio10-t2", "boy": "qusai", "subject": "Biology", "day": "2026-12-19", "opens": "16:00"},
+{"id": "aws-english4-t1", "boy": "aws", "subject": "English", "day": "2026-12-19", "opens": "16:00"},
+{"id": "aws-science4-t4", "boy": "aws", "subject": "Science", "day": "2026-12-20", "opens": "18:00"},
+{"id": "aws-math4-t2", "boy": "aws", "subject": "Math", "day": "2026-12-21", "opens": "18:00"},
+{"id": "aws-social4-t1", "boy": "aws", "subject": "Social Studies", "day": "2026-12-22", "opens": "18:00"},
+{"id": "aws-ijtimaiyat4-t1", "boy": "aws", "subject": "اجتماعيات", "day": "2026-12-23", "opens": "18:00"}]}

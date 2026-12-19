@@ -7,7 +7,7 @@ Object.assign(ERR,{bad:"Wrong name or code",locked:"Sign-in paused after wrong t
 let who=null,tab="h",subj=null,page=1,W=null,draft=null,fail="",saving=false,msg="";
 const subOf=Q=>String(Q.subject||"").trim()||"Other";
 const todayEntry=()=>W&&W.mine.find(x=>x.day===W.today);
-const stars=d=>'<div class="wk">'+d.map((v,i)=>'<div class="'+(v?"on":"")+'"><i>'+(v?"★":"☆")+'</i><span>'+DAYS[i]+'</span></div>').join("")+'</div>';
+const stars=d=>'<div class="wk">'+d.map((v,i)=>'<div class="'+(v?"on":"")+'"><i>'+(v?"★":"☆")+'</i><span>'+DAYS[(i+(W?new Date(W.board.ws).getUTCDay():0))%7]+'</span></div>').join("")+'</div>';
 async function loadWeek(){const u=user;fail="";
   try{const d=await API.get({action:"week",name:u,code});if(u!==user)return;if(!d.ok){fail=ERR[d.err]||"Daily review isn't available right now"}else W=d}
   catch(e){fail="Can't connect. Check your internet"}
