@@ -1,7 +1,10 @@
 (function(){
-let WK=null;
-fetch("week.json?x="+Date.now()).then(r=>r.json()).then(j=>{WK=j;if(typeof D!=="undefined"&&D&&!$("app").hidden)render()}).catch(()=>{});
+let RAW=null,WK=null;
+fetch("week.json?x="+Date.now()).then(r=>r.json()).then(j=>{RAW=j;if(typeof D!=="undefined"&&D&&!$("app").hidden)render()}).catch(()=>{});
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+/* الأسبوع: السبت إلى الجمعة. الاختبارات السبت-الأربعاء، النتيجة الخميس والجمعة، ويبدأ أسبوع جديد تلقائيًا السبت */
+const addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const cur=j=>{const t=today(),w=addD(t,-((new Date(t).getUTCDay()+1)%7));return Object.assign({},j,{week:w,final:addD(w,4),quizzes:(j.quizzes||[]).filter(e=>e.day>=w&&e.day<=addD(w,6))})};
 const oNav=nav,oRender=render;
 nav=function(){oNav();const n=$("nav"),h=n.innerHTML,mark='<div class="grp">الأبناء</div>';
   n.innerHTML=h.replace(mark,nb("week","📌","التقييم الأسبوعي")+mark)};
@@ -22,6 +25,7 @@ function calc(boy){
 }
 const r1=x=>(Math.round(x*10)/10)+"%";
 function weekv(m){
+  if(RAW)WK=cur(RAW);
   if(!WK){m.innerHTML='<h2>التقييم الأسبوعي</h2><div class="empty">جارٍ التحميل...</div>';return}
   let h='<h2>التقييم الأسبوعي</h2><div class="pt">الأسبوع من '+esc(WK.week)+' · '+(WK.slots||4)+' مواد · يُغلق الأربعاء '+esc(WK.final)+' الساعة 12 منتصف الليل · الجائزة من '+WK.threshold+'% بمادتين على الأقل · تُحسب المحاولة الأولى فقط</div>';
   kids().forEach(k=>{

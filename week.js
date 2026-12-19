@@ -1,8 +1,11 @@
 (function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let WK=null,stars="";
+let RAW=null,WK=null,stars="";
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Riyadh"});
+/* الأسبوع: السبت إلى الجمعة. الاختبارات السبت-الأربعاء، النتيجة الخميس والجمعة، ويبدأ أسبوع جديد تلقائيًا السبت */
+const addD=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10);
+const cur=j=>{const t=today(),w=addD(t,-((new Date(t).getUTCDay()+1)%7));return Object.assign({},j,{week:w,final:addD(w,4),quizzes:(j.quizzes||[]).filter(e=>e.day>=w&&e.day<=addD(w,6))})};
 const hm=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit"});
 const t12=s=>{const p=s.split(":").map(Number),h=p[0];return((h+11)%12+1)+":"+String(p[1]).padStart(2,"0")+(h>=12?" PM":" AM")};
 const ent=id=>WK&&(WK.quizzes||[]).find(e=>e.id===id);
@@ -24,28 +27,20 @@ function calc(){
   return{subs:subs,N:N,bal:bal,r:r,need:need,closed:closed,ok:bal!==null&&bal>=T&&subs.length>=WK.minSubjects,T:T}
 }
 function cardHTML(){
-  const c=calc(),L=U();
-  const trk='background:rgba(127,127,127,.25)';
+  const c=calc(),L=U(),end=c.closed||(c.r===0&&today()>=WK.final),n=c.subs.filter(s=>s.done).length;
+  const chip=(t,ok)=>'<span style="padding:3px 10px;border-radius:999px;font-size:13px;background:'+(ok?'rgba(22,163,74,.15)':'rgba(127,127,127,.18)')+'">'+t+'</span>';
+  const col=c.bal>=c.T?"#16a34a":"#d97706";
   let h='<div id="wkc" style="margin:14px 0;padding:14px;border:1px solid rgba(127,127,127,.3);border-radius:14px">';
   h+='<div style="display:flex;justify-content:space-between;align-items:center"><b>📌 Weekly balance</b>'+(stars?'<span title="Daily review stars" style="font-size:14px">⭐ '+esc(stars)+'</span>':'')+'</div>';
-  if(!c.subs.length)return h+'<div style="margin-top:8px;opacity:.7">No assessments this week</div></div>';
-  const col=c.bal>=c.T?"#16a34a":"#f59e0b";
-  h+='<div style="font-size:30px;font-weight:700;margin-top:6px;color:'+col+'">'+r1(c.bal)+'%'+(c.closed||c.r===0?' <span style="font-size:14px;font-weight:500;opacity:.7">final</span>':'')+'</div>';
-  h+='<div style="position:relative;height:12px;'+trk+';border-radius:8px;margin:10px 0"><div style="width:'+Math.max(0,Math.min(100,c.bal))+'%;height:100%;border-radius:8px;background:'+col+'"></div><div style="position:absolute;left:'+c.T+'%;top:-4px;bottom:-4px;width:2px;background:currentColor;opacity:.7"></div></div>';
-  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
-  c.subs.forEach(s=>{
-    const t=s.done?esc(s.s)+' '+r1(s.avg):waiting(s.e)&&s.e.day===today()?esc(s.s)+' · '+t12(s.e.opens):esc(s.s)+' —';
-    h+='<span style="padding:4px 10px;border-radius:999px;font-size:13px;'+(s.done?'background:rgba(22,163,74,.15)':trk)+'">'+t+'</span>'});
-  for(let i=c.subs.length;i<c.N;i++)h+='<span style="padding:4px 10px;border-radius:999px;font-size:13px;opacity:.6;'+trk+'">Day ? —</span>';
-  h+='</div><div style="margin-top:10px;font-size:14px">';
-  if(c.closed||c.r===0)h+=c.ok?'<div style="font-size:16px;font-weight:600;color:#16a34a">🎁 Congratulations! Your average is '+r1(c.bal)+'% — your reward: the PC is unlocked for you tomorrow after school, God willing.</div><div dir="rtl" style="margin-top:6px;font-size:16px;font-weight:600;color:#16a34a">🎁 مبروك! معدلك '+r1(c.bal)+'% — هديتك: فتح لك البي سي بكرة إن شاء الله بعد المدرسة.</div>':'<div style="font-size:16px;font-weight:600;color:#d97706">📚 Your average is '+r1(c.bal)+'% (below '+c.T+'%). You will be re-tested tomorrow, God willing: ONE test covering all 4 subjects, 100 questions.</div><div dir="rtl" style="margin-top:6px;font-size:16px;font-weight:600;color:#d97706">📚 معدلك '+r1(c.bal)+'% (أقل من '+c.T+'%). راح يعاد عليك غدًا إن شاء الله اختبار الـ4 مواد كاملة: اختبار واحد من 100 سؤال.</div>';
-  else if(c.need===null)h+='All done';
-  else if(c.need<=0)h+='✅ You are safe — keep it up';
-  else if(c.need>100)h+='⚠️ Even perfect scores will not reach '+c.T+'% now — a re-test tomorrow is likely';
-  else h+='🎯 Need an average of <b>'+Math.ceil(c.need)+'+</b> on the remaining '+c.r+' to unlock PC';
-  h+='</div>';
-  (WK.quizzes||[]).map(e=>({e:e,Q:L.find(q=>q.id===e.id)})).filter(x=>x.Q&&x.Q.used>0&&x.Q.max-x.Q.used>0&&!waiting(x.e)).forEach(x=>{
-    h+='<div style="margin-top:8px"><button type="button" class="sb2" data-retry="'+esc(x.Q.id)+'">Practice again: '+esc(x.e.subject)+' (not counted)</button></div>'});
+  if(!c.subs.length)return h+'<div style="margin-top:8px;opacity:.7">'+(c.closed?'No quizzes this week':'New week — no quizzes yet')+'</div></div>';
+  if(n||c.closed)h+='<div style="font-size:28px;font-weight:700;margin-top:4px;color:'+col+'">'+r1(c.bal)+'%'+(end?' <span style="font-size:13px;font-weight:500;opacity:.7">final</span>':'')+'</div>'+
+    '<div style="height:8px;background:rgba(127,127,127,.25);border-radius:8px;margin:6px 0 10px"><div style="width:'+Math.max(0,Math.min(100,c.bal))+'%;height:100%;border-radius:8px;background:'+col+'"></div></div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+c.subs.map(s=>s.done?chip(esc(s.s)+' '+r1(s.avg),true):chip(esc(s.s)+(waiting(s.e)&&s.e.day===today()?' · '+t12(s.e.opens):' —'))).join("")+'</div>';
+  const m=end?(c.ok?['🎁 Well done! PC unlocked after school','#16a34a']:c.bal>=c.T?['📚 Only one subject this week — Dad will decide','#d97706']:['📚 Below '+c.T+'% — a full re-test is next, God willing','#d97706']):
+    n===0?['🎯 '+c.T+'%+ unlocks the PC']:c.need===null?['✅ All done — result on Thursday']:c.need<=0?['✅ You are safe — keep it up']:c.need>100?['⚠️ '+c.T+'% is out of reach now — keep trying']:['🎯 Need '+Math.ceil(c.need)+'%+ on the rest to unlock the PC'];
+  h+='<div style="margin-top:10px;font-size:14px'+(m[1]?';font-weight:600;color:'+m[1]:'')+'">'+m[0]+'</div>';
+  const pr=(WK.quizzes||[]).map(e=>({e:e,Q:L.find(q=>q.id===e.id)})).filter(x=>x.Q&&x.Q.used>0&&x.Q.max-x.Q.used>0&&!waiting(x.e)&&!x.Q.wait);
+  if(pr.length)h+='<details style="margin-top:8px;font-size:14px"><summary style="cursor:pointer;opacity:.8">Practice again (not counted)</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+pr.map(x=>'<button type="button" class="sb2 g" data-retry="'+esc(x.Q.id)+'">'+esc(x.e.subject)+'</button>').join("")+'</div></details>';
   return h+'</div>'
 }
 function dec(){
@@ -77,7 +72,7 @@ function card(){
   const k=p.querySelector(".kh");if(k){k.insertAdjacentHTML("afterend",cardHTML());
     document.querySelectorAll("#wkc [data-retry]").forEach(b=>b.onclick=()=>start(b.dataset.retry))}
 }
-function run(){try{dec();card()}catch(e){}}
-fetch("week.json?x="+Date.now()).then(r=>r.json()).then(j=>{WK=j;run()}).catch(()=>{});
+function run(){try{if(RAW)WK=cur(RAW);dec();card()}catch(e){}}
+fetch("week.json?x="+Date.now()).then(r=>r.json()).then(j=>{RAW=j;run()}).catch(()=>{});
 new MutationObserver(run).observe($("menu"),{childList:true,subtree:true});
 })();

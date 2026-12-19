@@ -71,6 +71,9 @@ function html(){
 function card(){
   try{
     if(!mine())return;
+    /* بعد انتهاء أسبوع الاختبار الشامل وإكمال أجزائه الأربعة تختفي بطاقته */
+    const end=new Date(Date.parse(CF.day)+((5-new Date(CF.day).getUTCDay()+7)%7)*864e5).toISOString().slice(0,10);
+    if(today()>end&&CF.parts.every(x=>pctOf(ALL.find(q=>q.id===x.id))!==null))return;
     const p=$("pane-h");if(!p||p.hidden||$("fin"))return;
     const k=p.querySelector(".kh");if(!k)return;
     k.insertAdjacentHTML("afterend",html());
