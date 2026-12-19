@@ -26,11 +26,12 @@ function side(){
 function go(t,s){tab=t;subj=s===undefined?null:s;page=1;find="";side();pane();window.scrollTo(0,0);if(t!=="q")loadWeek()}
 function row(Q){
   const left=Q.max-Q.used,gate=Q.lock&&Q.req!=="approved"&&left>0,w=document.createElement("div");w.className="qr";
-  const state=left<=0?["d","No attempts left"]:gate?["l",Q.req==="pending"?"⏳ Waiting for Dad":Q.req==="denied"?"❌ Request declined":"🔒 Locked"]:Q.used?["d","Done"]:["n",Q.req==="approved"&&Q.lock?"✅ Approved":"New"];
+  const wait=left>0&&Q.wait;
+  const state=left<=0?["d","No attempts left"]:wait&&!(Q.lock&&Q.req==="pending")?["l","🕓 "+esc(Q.wait)]:gate?["l",Q.req==="pending"?"⏳ Waiting for Dad":Q.req==="denied"?"❌ Request declined":"🔒 Locked"]:Q.used?["d","Done"]:["n",Q.req==="approved"&&Q.lock?"✅ Approved":"New"];
   const meta=Q.n+' questions · '+(left>0?left+' of '+Q.max+' attempts left':'Used '+Q.used+' of '+Q.max)+(Q.used?' · Best '+Q.best+'/'+Q.n:'');
   w.innerHTML='<div class="i"><b>'+esc(Q.title)+'</b><span>'+meta+'</span></div><span class="st '+state[0]+'">'+state[1]+'</span>';
   (Q.atts||[]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className="sb2 g";b.textContent="Review "+a.a+" ("+a.score+"/"+a.total+")";b.onclick=()=>openRev(Q.id,a.a);w.appendChild(b)});
-  if(left>0){const b=document.createElement("button");b.type="button";b.className="sb2";b.textContent=gate?"Ask to open":Q.used?"Retry":"Start";b.onclick=()=>gate?ask(Q):start(Q.id);w.appendChild(b)}
+  if(left>0&&!wait){const b=document.createElement("button");b.type="button";b.className="sb2";b.textContent=gate?"Ask to open":Q.used?"Retry":"Start";b.onclick=()=>gate?ask(Q):start(Q.id);w.appendChild(b)}
   return w}
 function cards(box){
   const g=document.createElement("div");g.className="cds";

@@ -63,7 +63,7 @@ async function start(id){
   if(busy)return;busy=true;tip(L("جارٍ فتح الاختبار... انتظر قليلًا","Opening the quiz... please wait"));
   try{
     const d=await API.get({action:"start",name:user,code,quiz:id});
-    if(!d.ok){alert(ERR[d.err]||ERR.server);await refresh();return}
+    if(!d.ok){alert(d.msg||ERR[d.err]||ERR.server);await refresh();return}
     quiz=id;title=d.title;token=d.token;qs=d.questions;idx=0;picks=[];flags=[];draw();
   }catch(e){alert(L("تعذّر الاتصال، تحقق من الإنترنت","Can't connect. Check your internet"))}finally{busy=false;tip("")}
 }

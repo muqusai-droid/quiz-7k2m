@@ -56,7 +56,8 @@ function dec(){
     const Q=L.find(q=>q.title===t.textContent),e=Q&&ent(Q.id);if(!e)return;
     const st=w.querySelector(".st"),sp=w.querySelector(".i span"),inList=!!w.closest("#list");
     if(sp)sp.textContent+=" · 📌 Assessment: first attempt counts";
-    if(waiting(e)){
+    if(Q.wait&&!waiting(e)){}
+    else if(waiting(e)){
       if(st){st.className="st l";st.textContent="🕕 Opens "+(e.day===today()?"today":e.day)+" at "+t12(e.opens)+" — study until then"}
       w.querySelectorAll("button.sb2:not(.g)").forEach(b=>b.remove())}
     else if(inList){
