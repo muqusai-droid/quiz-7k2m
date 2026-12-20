@@ -28,7 +28,7 @@ async function chain(p,L){
       const won=i>0&&full(a[i-1].Q); /* 100% في السابقة: بلا انتظار */
       if(i&&!won){const t=await doneAt(p,a[i-1].Q);
         if(!Q.used&&!t)Q.wait="New version opens 1 hour after your last try";
-        else if(!Q.used&&Date.now()<t+HOUR)Q.wait="New version opens at "+t12(t+HOUR)}
+        else if(!Q.used&&Date.now()<t+HOUR&&!/^aws-test-final-/.test(Q.id))Q.wait="New version opens at "+t12(t+HOUR)} /* مادة Test المؤقتة بلا انتظار */
       Q.round=i+1;Q.fix=i>0&&!!Q.wait;
       Q.tip=tip(Q,i,i<a.length-1&&!a[i+1].Q.used,won);
       if(full(Q))any=true;
