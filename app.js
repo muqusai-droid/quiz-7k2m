@@ -108,6 +108,7 @@ async function finish(){
   const st=pct>=90?3:pct>=70?2:pct>=50?1:0;$("stars").textContent="★".repeat(st)+"☆".repeat(3-st);$("stars").style.color="#F59E0B";
   $("msg").textContent=pct===100?L("ممتاز! علامة كاملة 🎉","Excellent! Full marks 🎉"):pct>=80?L("عمل رائع 👏","Great work 👏"):pct>=60?L("جيد، راجع الأخطاء بالأسفل","Good. Check your mistakes below"):L("لا بأس، اقرأ الشرح وأعد المحاولة 💪","That's OK. Read the explanations and try again 💪");
   $("again").style.display=d.left>0?"":"none";
+  if(window.onResult)window.onResult(quiz,score,total);
   const r=$("review");r.innerHTML='<div class="mut" style="text-align:center">'+L("جارٍ تحميل المراجعة...","Loading review...")+'</div>';
   const att=d.attempt||((list.find(x=>x.id===quiz)||{}).used);
   busy=false;

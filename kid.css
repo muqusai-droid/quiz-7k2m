@@ -31,3 +31,12 @@ body.playing .topb{display:none}
 .sj .si{font-size:30px}.sj .sn{flex:1;min-width:0}.sj .sn b{display:block;font-size:20px}.sj .sn>span{font-size:15px;color:var(--mut)}.sj .sa{font-size:26px;color:var(--mut)}
 .bk{display:block;margin-bottom:12px}.main h2.sh{margin:0 0 14px}
 .qtip{order:9;flex:1 0 100%;margin-top:4px;padding:10px 12px;border-radius:10px;background:rgba(79,70,229,.1);font-size:15px;line-height:1.5}
+/* خطوات المذاكرة وشاشة النتيجة */
+.stp,.qr .full{flex:1 0 100%}.stp{order:9;text-align:start}
+.sp{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff;font-size:15px;line-height:1.5;font-weight:400}
+label.sp{cursor:pointer}.sp.off{opacity:.45;cursor:default}.sp input{width:20px;height:20px;margin:3px 0 0;flex:none;padding:0}
+.sb2.wide{flex:1 0 100%;order:10;padding:12px}.sb2.wide:disabled{background:#F3F4F6;color:#4B5563;cursor:default}
+.qr:has(.wide) .qtip{order:11}
+.fin{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:14px 0;text-align:center}
+.fin h3{margin:4px 0 6px}.fin p{margin:8px 0 14px}.fe{font-size:44px;line-height:1.2}.okt{color:#14532D;font-weight:700}
+.wt{margin-top:12px;background:#FEF3C7;color:#78350F;border-radius:12px;padding:8px 12px;font-weight:700}

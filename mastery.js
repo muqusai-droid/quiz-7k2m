@@ -7,7 +7,7 @@ function tip(Q,i,next,won){
   const sub=Q.subject||"this subject";
   if(full(Q))return "🏆 Perfect score! Your hard work paid off. You have mastered "+sub+"!"+(next?" Round "+(i+2)+" is open now. Can you do it again?":"");
   if(Q.used>=Q.max)return "";
-  if(Q.wait)return "💪 Good effort! You are closer than you think. Make this hour count: tap Review below and find out why each mistake happened. Then study those points until you can explain them yourself. Come back ready for 100%!";
+  if(Q.wait)return i?"💪 Good effort! You are closer than you think. Use this hour to fix your mistakes:":"";
   if(won)return "🌟 You got 100%! Round "+(i+1)+" is open right away, with all-new questions. Keep your focus and show that you can do it again!";
   if(i)return "🔥 Round "+(i+1)+" is here! You have worked on your weak points, so trust yourself and show what you know."+(next?" Reach 100% to master "+sub+", or come back stronger for a new test in 1 hour.":" This is the final round, so make it your best one!");
   return "🎯 Your goal is 100%! Stay calm, read every question twice, and check your answers before you finish."+(next?" Reach it and round 2 opens right away! If you miss it, don't worry: a new test opens 1 hour later, so you can learn from your mistakes and try again.":"")}
@@ -29,6 +29,7 @@ async function chain(p,L){
       if(i&&!won){const t=await doneAt(p,a[i-1].Q);
         if(!Q.used&&!t)Q.wait="New version opens 1 hour after your last try";
         else if(!Q.used&&Date.now()<t+HOUR)Q.wait="New version opens at "+t12(t+HOUR)}
+      Q.round=i+1;Q.fix=i>0&&!!Q.wait;
       Q.tip=tip(Q,i,i<a.length-1&&!a[i+1].Q.used,won);
       if(full(Q))any=true;
       else if(Q.used<Q.max)st=Q.wait?["w",(i?"🔁 ":"🕓 ")+Q.wait]:Q.lock&&Q.req!=="approved"?["w","🔒 Locked"]:["n",won?"🌟 100%! Round "+(i+1)+" is open":i?"🔁 New version is ready":"▶️ Ready to start"];
