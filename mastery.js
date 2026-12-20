@@ -6,11 +6,12 @@ const t12=t=>new Date(t).toLocaleTimeString("en-US",{timeZone:"Asia/Riyadh",hour
 let G=[];
 /* كلمات توجيهية تحت كل اختبار */
 function tip(Q,i,next){
-  if(full(Q))return "🏆 100%! Amazing work. You mastered this subject!";
+  const sub=Q.subject||"this subject";
+  if(full(Q))return "🏆 Perfect score! Your hard work paid off. You have mastered "+sub+"!";
   if(Q.used>=Q.max)return "";
-  if(Q.wait)return "💪 Not 100% yet, but you can do it! Use this hour well: open "+(Q.subject||"the subject")+", press Review, learn from every mistake, and study your weak points. Your new test is coming!";
-  const again=next?" If you get less than 100%, you will take a new test after 1 hour.":"";
-  return i?"🔥 Your new test is here! You studied your mistakes, now show what you learned. Go for 100%!"+again:"🎯 Aim for 100%!"+again+" Take your time, read every question carefully, and do your best!"}
+  if(Q.wait)return "💪 Good effort! You are closer than you think. Make this hour count: open "+sub+", tap Review, and find out why each mistake happened. Then study those points until you can explain them yourself. Come back ready for 100%!";
+  if(i)return "🔥 Round "+(i+1)+" is here! You have worked on your weak points, so trust yourself and show what you know."+(next?" Reach 100% to master "+sub+", or come back stronger for a new test in 1 hour.":" This is the final round, so make it your best one!");
+  return "🎯 Your goal is 100%! Stay calm, read every question twice, and check your answers before you finish."+(next?" If you miss the goal, don't worry: a new test opens 1 hour later, so you can learn from your mistakes and try again.":"")}
 const full=Q=>(Q.atts||[]).some(a=>a.total&&a.score>=a.total);
 const og=API.get.bind(API);
 async function doneAt(p,Q){
