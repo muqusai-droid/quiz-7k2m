@@ -4,6 +4,13 @@ const RX=/^(.+-final-\d+)([a-z]?)$/,HOUR=36e5,TS={},el=id=>document.getElementBy
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t12=t=>new Date(t).toLocaleTimeString("en-US",{timeZone:"Asia/Riyadh",hour:"numeric",minute:"2-digit"});
 let G=[];
+/* كلمات توجيهية تحت كل اختبار */
+function tip(Q,i,next){
+  if(full(Q))return "🏆 100%! Amazing work. You mastered this subject!";
+  if(Q.used>=Q.max)return "";
+  if(Q.wait)return "💪 Not 100% yet, but you can do it! Use this hour well: open "+(Q.subject||"the subject")+", press Review, learn from every mistake, and study your weak points. Your new test is coming!";
+  const again=next?" If you get less than 100%, you will take a new test after 1 hour.":"";
+  return i?"🔥 Your new test is here! You studied your mistakes, now show what you learned. Go for 100%!"+again:"🎯 Aim for 100%!"+again+" Take your time, read every question carefully, and do your best!"}
 const full=Q=>(Q.atts||[]).some(a=>a.total&&a.score>=a.total);
 const og=API.get.bind(API);
 async function doneAt(p,Q){
@@ -21,6 +28,7 @@ async function chain(p,L){
       if(i){const t=await doneAt(p,a[i-1].Q);
         if(!Q.used&&!t)Q.wait="New version opens 1 hour after your last try";
         else if(!Q.used&&Date.now()<t+HOUR)Q.wait="New version opens at "+t12(t+HOUR)}
+      Q.tip=tip(Q,i,i<a.length-1);
       if(full(Q))st=["ok","✅ Mastered"];
       else if(Q.used<Q.max)st=Q.wait?["w",(i?"🔁 ":"🕓 ")+Q.wait]:Q.lock&&Q.req!=="approved"?["w","🔒 Locked"]:["n",i?"🔁 New version is ready":"▶️ Ready to start"];
     }

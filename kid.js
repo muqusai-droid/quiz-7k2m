@@ -31,6 +31,7 @@ function row(Q){
   const state=left<=0?["d","No attempts left"]:wait&&!(Q.lock&&Q.req==="pending")?["l","🕓 "+esc(Q.wait)]:gate?["l",Q.req==="pending"?"⏳ Waiting for Dad":Q.req==="denied"?"❌ Request declined":"🔒 Locked"]:Q.used?["d","Done"]:["n",Q.req==="approved"&&Q.lock?"✅ Approved":"New"];
   const meta=Q.n+' questions · '+(left>0?left+' of '+Q.max+' attempts left':'Used '+Q.used+' of '+Q.max)+(Q.used?' · Best '+Q.best+'/'+Q.n:'');
   w.innerHTML='<div class="i"><b>'+esc(Q.title)+'</b><span>'+meta+'</span></div><span class="st '+state[0]+'">'+state[1]+'</span>';
+  if(Q.tip){w.style.flexWrap="wrap";w.insertAdjacentHTML("beforeend",'<div class="qtip" dir="ltr" style="order:9;flex:1 0 100%;margin-top:4px;padding:10px 12px;border-radius:10px;background:rgba(79,70,229,.1);font-size:15px;line-height:1.5">'+esc(Q.tip)+'</div>')}
   (Q.atts||[]).forEach(a=>{const b=document.createElement("button");b.type="button";b.className="sb2 g";b.textContent="Review "+a.a+" ("+a.score+"/"+a.total+")";b.onclick=()=>openRev(Q.id,a.a);w.appendChild(b)});
   if(left>0&&!wait){const b=document.createElement("button");b.type="button";b.className="sb2";b.textContent=gate?"Ask to open":Q.used?"Retry":"Start";b.onclick=()=>gate?ask(Q):start(Q.id);w.appendChild(b)}
   return w}
