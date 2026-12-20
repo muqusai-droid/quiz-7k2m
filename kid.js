@@ -4,6 +4,7 @@ let find="";
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],PER=5,F=[["done","What did you do today?"],["studied","What did you study?"],["tomorrow","What's due tomorrow?"],["win","Today's win"]],
   BADGE={"برونزي":"Bronze","فضي":"Silver","ذهبي":"Gold"},TITLE={"أطول سلسلة":"Longest streak","أكثر تحسّن":"Most improved"};
 Object.assign(ERR,{bad:"Wrong name or code",locked:"Sign-in paused after wrong tries. Try again in 15 minutes",max:"No attempts left for this quiz",closed:"This quiz isn't available right now",expired:"Session expired. Start the quiz again",server:"Something went wrong. Try again"});
+const DAILY=false; /* Daily review مخفية بطلب الأب 2026-12-20. للإرجاع: true مع زر القائمة */
 let who=null,tab="h",subj=null,page=1,W=null,draft=null,fail="",saving=false,msg="";
 const subOf=Q=>String(Q.subject||"").trim()||"Other";
 const todayEntry=()=>W&&W.mine.find(x=>x.day===W.today);
@@ -18,7 +19,7 @@ const subjects=()=>[...new Set(list.map(subOf))];
 function nb(v,ic,l,b,s){const on=tab===v&&(v!=="q"||(s===undefined?!subj:subj===s));
   return '<button type="button" class="nv'+(on?" on":"")+'" data-t="'+v+'"'+(s!==undefined?' data-s="'+esc(s)+'"':"")+'><span class="ic">'+ic+'</span><span>'+esc(l)+'</span>'+(b?'<span class="bdg">'+b+'</span>':"")+'</button>'}
 function side(){
-  let h='<div class="brand">📚 My Quizzes</div>'+nb("h","🏠","Home")+nb("q","🗂️","Quizzes",fresh(list)||"")+nb("d","📝","Daily review",W&&!todayEntry()?"!":"")+nb("w","🏆","Achievements");
+  let h='<div class="brand">📚 My Quizzes</div>'+nb("h","🏠","Home")+nb("q","🗂️","Quizzes",fresh(list)||"")+nb("w","🏆","Achievements");
   const subs=subjects();
   if(subs.length)h+='<div class="grp">Subjects</div>'+subs.map(s=>nb("q","📘",s,"",s)).join("");
   h+='<div class="grp">'+esc(user||"")+'</div>';
@@ -43,8 +44,8 @@ function home(){
   const box=$("pane-h"),atts=list.flatMap(Q=>Q.atts||[]).filter(a=>a.total),avg=atts.length?Math.round(atts.reduce((t,a)=>t+a.score/a.total*100,0)/atts.length)+"%":"-";
   const me=W&&W.board.list.find(x=>x.name===W.me),can=Q=>!Q.wait&&(!Q.lock||Q.req==="approved")?0:1,/* المفتوح الآن أولًا */todo=list.filter(Q=>!Q.used&&Q.max>0).reverse().sort((a,b)=>can(a)-can(b));
   box.innerHTML='<div class="kh"><div class="av" style="background:'+colorOf(user)+'">'+esc(user[0])+'</div><div><h2>Hi '+esc(user)+'</h2><div class="mut">What\'s on for today?</div></div></div>';
-  if(W&&!todayEntry()){box.insertAdjacentHTML("beforeend",'<div class="alert"><h3>📝 You haven\'t written today\'s review</h3><button type="button" class="sb2" id="kgo">Write it and get your star ⭐</button></div>')}
-  else if(W)box.insertAdjacentHTML("beforeend",'<div class="okb">✅ Today\'s review is saved</div>');
+  if(DAILY&&W&&!todayEntry()){box.insertAdjacentHTML("beforeend",'<div class="alert"><h3>📝 You haven\'t written today\'s review</h3><button type="button" class="sb2" id="kgo">Write it and get your star ⭐</button></div>')}
+  else if(DAILY&&W)box.insertAdjacentHTML("beforeend",'<div class="okb">✅ Today\'s review is saved</div>');
   box.insertAdjacentHTML("beforeend",'<div class="sec"><b>This week</b></div><div class="mt"><div><small>My stars</small><b>'+(me?me.stars+" / 7":"-")+'</b></div><div><small>My average</small><b>'+avg+'</b></div><div><small>Not tried yet</small><b>'+todo.length+'</b></div></div>');
   if(list.length){box.insertAdjacentHTML("beforeend",'<div class="sec"><b>My subjects</b></div>');cards(box)}
   else box.insertAdjacentHTML("beforeend",'<div class="empty">No quizzes for you yet</div>');
