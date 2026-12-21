@@ -59,7 +59,7 @@ window.onResult=async function(id,score,total){
     if(!next){box.innerHTML=ALL;return}
     box.innerHTML='<div class="fin"><div class="fe">🏆</div><h3>Perfect score!</h3><div class="okt">✅ Subject mastered</div><p>Your hard work paid off. Can you do it again with new questions?</p></div>';
     if(!next.wait&&!gated(next)){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Start round "+next.round+" now";b.onclick=()=>start(next.id);box.firstChild.appendChild(b)}
-  }else box.innerHTML='<div class="fin"><h3>'+(next?"Use this hour to fix your mistakes":"Fix your mistakes")+'</h3>'+fixList()+(next&&next.wait?'<div class="wt">🕓 '+esc(next.wait)+'</div>':"")+'</div>'};
+  }else box.innerHTML='<div class="fin"><h3>'+"Fix your mistakes"+'</h3>'+fixList()+(!next?"":next.wait?'<div class="wt">🕓 '+esc(next.wait)+'</div>':gated(next)?"":'<div class="wt">🔁 Round '+next.round+' is open now</div>')+'</div>'};
 function subject(box){
   const a=list.filter(Q=>subOf(Q)===subj),now=a.filter(Q=>left(Q)>0),old=a.filter(Q=>left(Q)<=0).reverse();
   box.innerHTML='<button type="button" class="lk bk">← All subjects</button><h2 class="sh">'+icon(subj)+' '+esc(subj)+'</h2>';

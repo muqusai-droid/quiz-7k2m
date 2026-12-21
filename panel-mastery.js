@@ -5,7 +5,7 @@ const tm=t=>new Date(t).toLocaleString("ar-SA-u-ca-gregory-nu-latn",{timeZone:"A
 nav=function(){oNav();const n=$("nav"),mark='<div class="grp">الأبناء</div>';n.innerHTML=n.innerHTML.replace(mark,nb("mastery","🎯","الإتقان")+mark)};
 render=function(){if(view==="mastery"){nav();show($("main"))}else oRender()};
 function show(m){
-  let h='<h2>الإتقان</h2><div class="pt">المطلوب 100%. إذا حققها تفتح له النسخة التالية مباشرة، وإذا نقص تفتح بعد ساعة من إنهاء السابقة</div>';
+  let h='<h2>الإتقان</h2><div class="pt">المطلوب 100%. النسخة التالية تفتح فور إنهاء السابقة مهما كانت الدرجة</div>';
   kids().forEach(k=>{
     h+='<div class="sec"><b>'+avc(k)+' '+esc(cap(k))+'</b></div>';const by={};
     D.quizzes.filter(q=>String(q.open).toUpperCase()!=="N"&&(q.users||[]).some(u=>lc(u)===k)).forEach(q=>{const x=RX.exec(q.id);if(x)(by[x[1]]=by[x[1]]||[]).push({v:x[2],q:q})});
